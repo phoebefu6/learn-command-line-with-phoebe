@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 5 of 6. The commands other data courses type without explaining: man, --help and less to read help; cp, mv, rm, mkdir -p and find to move files without losing them; and the setup lines in a README (curl, unzip, python3 -m venv, git clone, docker run) read for what each one touches.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="The commands other courses assume - learn command line with phoebe">
+<meta property="og:description" content="Session 5 of 6. Read a man page, move files without losing them, and say what every README setup line touches before you run it.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-command-line-with-phoebe/courses/05-the-commands-other-courses-assume.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-command-line-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The commands other courses assume - learn command line with phoebe">
+<meta name="twitter:description" content="Session 5 of 6. man, cp, mv, rm, find, and the README lines that write folders and change your shell.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-command-line-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 5 · The commands other courses assume - learn command line with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-command-line-with-phoebe</a> / Session 5 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Command Line with Phoebe · Session 5 of 6</div>
+    <h1>The commands other courses <span class="accent">assume</span>.</h1>
+    <p class="sub">The Python course says "create a virtual environment". The GitHub course says "clone the repo". A dataset page says "download and unzip". None of them stop to explain the command, because they assume you already know it. Tonight is that knowledge: how to ask any command about itself, how to copy, move and delete files without losing the one you needed, and how to read a README setup line for what it writes, where, and what it changes in your shell.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Deeper</span>
+      <span class="chip audience">Analysts starting another technical course</span>
+      <span class="chip audience">Anyone handed a README with setup steps</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Help pages, moving files, README lines</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: back up, replace, delete, classify</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Maren (constructed, like all of Ferncastle) can now count customers with a pipe, guard a variable and read a cron line. Joss has sent a second README for the next project, and this one does not just read files: it downloads an archive, unpacks it, builds a Python environment and clones a repository. Each line comes from a different tool and a different course. Maren does not need to master any of those tools tonight. She needs to read each line well enough to say what it will do to her disk and her shell, and to know which sibling course teaches the rest.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = type it yourself, in the sandbox</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A way to answer "what does this flag do?" without leaving the terminal, and the four keys that get you through a manual page. The habit that keeps <code>cp</code>, <code>mv</code> and <code>rm</code> from eating a file: list first, and know which of them replace silently. And a four-column read for any setup line a README hands you: what it reads, what it writes and where, what it changes in your shell, and what it deletes.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers man, --help, the SYNOPSIS line and less</span>
+      <h2>Ask the command about itself</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Every standard command ships with its own documentation, and it is closer than a search engine. <code>man mv</code> opens the manual page for <code>mv</code>. The page has the same sections every time, and the most useful one is the second: the SYNOPSIS, one line that tells you the shape of every legal <code>mv</code> command. Learn to read that line and the brackets in it, and you can use a tool you have never met.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 368" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="On the left, a hand-drawn manual page for mv with its sections top to bottom: NAME, one line, mv - move files; SYNOPSIS, the shape of a legal command, highlighted; DESCRIPTION, what it does in prose; OPTIONS, each flag, which on many pages sits inside DESCRIPTION; SEE ALSO, related commands. An arrow leads from SYNOPSIS to the right, where the line mv [-f | -i | -n] [-hv] source target is decoded: square brackets mean optional, a bar means pick one, plain words are what you supply, three dots mean repeat. A strip along the bottom lists the less keys: Space next page, b back a page, slash word to search, n next match, h help, q quit.">
+        <defs>
+          <filter id="c5aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="51" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="c5aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00647D" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="c5aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#10232A" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .c5aH { font: 800 12px Inter, sans-serif; fill: #10232A; }
+          .c5aL { font: 600 12px Inter, sans-serif; fill: #10232A; }
+          .c5aS { font: 400 11px Inter, sans-serif; fill: #4B5F66; }
+          .c5aB { font: 800 11px Inter, sans-serif; fill: #0B4D2C; }
+          .c5aA { font: 700 11px Inter, sans-serif; fill: #00647D; }
+          .c5aM { font: 600 11px "SF Mono", ui-monospace, Menlo, monospace; fill: #10232A; }
+          .c5aMb { font: 600 13px "SF Mono", ui-monospace, Menlo, monospace; fill: #003E4E; }
+          .c5aN { font: 400 12px Inter, sans-serif; fill: #4B5F66; }
+        </style>
+
+        <text class="c5aH" x="30" y="26">A MANUAL PAGE, TOP TO BOTTOM, AND THE ONE LINE WORTH DECODING</text>
+
+        <g filter="url(#c5aSk)" fill="none" stroke="#10232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="370" height="230" rx="8" transform="rotate(-0.5 215 159)" fill="#FFFFFF"/>
+          <rect x="44" y="60" width="70" height="12" rx="3" fill="url(#c5aHc)" stroke="none"/>
+          <rect x="40" y="122" width="350" height="26" rx="5" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <path d="M44 160 L386 160 M44 196 L386 196 M44 232 L386 232" stroke="#C2D1D5" stroke-width="1.2"/>
+          <path d="M394 134 C412 118 420 100 436 92" marker-end="url(#c5aAr)"/>
+          <rect x="440" y="66" width="410" height="40" rx="8" transform="rotate(0.4 645 86)" fill="#E6F3F6"/>
+          <rect x="440" y="118" width="410" height="156" rx="10" transform="rotate(-0.4 645 196)" fill="#FFFFFF"/>
+          <rect x="30" y="290" width="820" height="42" rx="10" transform="rotate(0.2 440 311)" fill="#F5F1E8"/>
+        </g>
+
+        <text class="c5aM" x="124" y="70">MV(1)</text>
+        <text class="c5aL" x="50" y="104">NAME</text>
+        <text class="c5aS" x="150" y="104">one line: mv - move files</text>
+        <text class="c5aL" x="50" y="140">SYNOPSIS</text>
+        <text class="c5aB" x="150" y="140">the shape of a legal command</text>
+        <text class="c5aL" x="50" y="182">DESCRIPTION</text>
+        <text class="c5aS" x="150" y="182">what it does, in prose</text>
+        <text class="c5aL" x="50" y="218">OPTIONS</text>
+        <text class="c5aS" x="150" y="218">each flag; may sit in DESCRIPTION</text>
+        <text class="c5aL" x="50" y="254">SEE ALSO</text>
+        <text class="c5aS" x="150" y="254">related commands to read next</text>
+
+        <text class="c5aA" x="450" y="58">SYNOPSIS, FROM THE macOS mv(1) PAGE</text>
+        <text class="c5aMb" x="456" y="91">mv [-f | -i | -n] [-hv] source target</text>
+        <text class="c5aMb" x="460" y="148">[ ]</text>
+        <text class="c5aS" x="570" y="148">optional: leave it out, get the default</text>
+        <text class="c5aMb" x="460" y="180">a | b</text>
+        <text class="c5aS" x="570" y="180">pick one of these, never both</text>
+        <text class="c5aMb" x="460" y="212">source</text>
+        <text class="c5aS" x="570" y="212">plain words: you supply them</text>
+        <text class="c5aMb" x="460" y="244">...</text>
+        <text class="c5aS" x="570" y="244">repeat allowed: many sources</text>
+        <text class="c5aS" x="460" y="264">the ... appears in mv's second form</text>
+
+        <text class="c5aA" x="48" y="316">INSIDE less</text>
+        <text class="c5aM" x="140" y="316">Space</text>
+        <text class="c5aS" x="182" y="316">next page</text>
+        <text class="c5aM" x="262" y="316">b</text>
+        <text class="c5aS" x="276" y="316">back</text>
+        <text class="c5aM" x="330" y="316">/word</text>
+        <text class="c5aS" x="372" y="316">search</text>
+        <text class="c5aM" x="440" y="316">n</text>
+        <text class="c5aS" x="454" y="316">next match</text>
+        <text class="c5aM" x="540" y="316">h</text>
+        <text class="c5aS" x="554" y="316">help</text>
+        <text class="c5aM" x="610" y="316">q</text>
+        <text class="c5aB" x="624" y="316">quit</text>
+
+        <text class="c5aN" x="30" y="356">Keys from the less(1) page; man opens pages in less by default on macOS. Your SYNOPSIS may differ on Linux.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the SYNOPSIS is a grammar: brackets are optional, bars are a choice, plain words are yours to fill in</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Three ways to ask a command what it does<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong><code>man &lt;command&gt;</code></strong> opens the full manual page. On a Mac, <code>man</code>'s own page says it shows pages through <code>less</code> by default, so everything in the next card applies. The page for <code>man</code> itself is worth one read: <code>man man</code>.</p>
+        <p><strong><code>&lt;command&gt; --help</code></strong> prints a short summary on Linux, where most standard tools come from GNU. On a Mac the same tools come from BSD and many do not know <code>--help</code>; they reject it and print a one-line usage instead. On the machine this page was written on, <code>mv --help</code> printed <code>mv: illegal option -- -</code> followed by the same usage line you see in the figure. That is still an answer: the usage line is the SYNOPSIS.</p>
+        <p><strong>The error itself.</strong> Give a command the wrong shape and most tools print their usage. Read it before you search the web; it is the tool's own author telling you the grammar.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Reading a SYNOPSIS line<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Take the macOS <code>mv</code> page's first form: <code>mv [-f | -i | -n] [-hv] source target</code>. Read it left to right. <code>mv</code> is literal: type it. <code>[-f | -i | -n]</code> is in brackets, so it is optional, and the bars mean "at most one of these". <code>[-hv]</code> is optional too, and letters written together can be combined. <code>source</code> and <code>target</code> are not in brackets and not literal: they stand for words you supply, the file and its new name. The second form, <code>mv [-f | -i | -n] [-v] source ... directory</code>, adds <code>...</code>: as many sources as you like, moved into one folder.</p>
+        <p>Then go to the flag's own entry further down. The same page says <code>-i</code> writes a prompt before a move "that would overwrite an existing file", and <code>-n</code> does not overwrite at all. That is exactly the knowledge Part 2 needs, and it took one page, no web search.</p>
+        <p>The SYNOPSIS on Linux will look a little different, because GNU and BSD wrote their own versions of the same tools. The POSIX specification is the shared floor: its <code>mv</code> page specifies only <code>-f</code> and <code>-i</code>. A flag outside the POSIX list may not exist on the other machine.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>less: the pager every manual opens in<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>less</code> shows a long text one screen at a time and never changes the file. The keys below are all from its own manual page. <strong>Space</strong> (or <code>f</code>) moves forward a page; <strong>b</strong> moves back. <strong><code>/word</code></strong> then Return searches forward for the pattern, case-sensitive by default; <strong>n</strong> repeats the search. <strong>h</strong> shows a summary of every command. <strong>q</strong> quits, and it is the one to remember, because a manual page that will not go away is the most common first-day panic.</p>
+        <p>The same tool reads your data: <code>less data/orders.csv</code> pages through the file without loading it into anything or risking an edit. It is not in the sandbox, so try it in your own terminal on a file of your own.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Ten minutes searching for a flag that was on the second line of the manual.</strong> A familiar pattern: a README uses a flag nobody recognises, someone searches the web, lands on an answer written for a different operating system, and the flag does something else on their machine. The manual installed on your machine describes the tool installed on your machine. Read it first, and read the web second.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers cp, mv, rm, mkdir -p and find</span>
+      <h2>Move files without losing them</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Copying, moving and deleting are where a terminal differs most from a file browser. There is no "a file with this name already exists, replace it?" box: <code>cp</code> and <code>mv</code> replace an existing file of the same name without asking, and <code>rm</code> does not use a bin. Each has a flag that asks first. The habit that matters is older than any flag: list what a line will touch, then run it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A command at the top, mv tmp/scratch-1.txt backup/old.txt. Before, on the left: two files. scratch-1.txt in tmp holds the first 3 lines of orders, the header and two rows. old.txt in backup holds the last 3 lines, starting with row 11506. An arrow leads to After, on the right: one file, old.txt, now holding the first 3 lines with the header first, highlighted; and a red dashed outline where the old contents of old.txt were, labelled replaced, no prompt, gone. tmp no longer holds scratch-1.txt.">
+        <defs>
+          <filter id="c5bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="57" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="c5bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00647D" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="c5bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#10232A" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .c5bH { font: 800 12px Inter, sans-serif; fill: #10232A; }
+          .c5bL { font: 600 12px Inter, sans-serif; fill: #10232A; }
+          .c5bS { font: 400 11px Inter, sans-serif; fill: #4B5F66; }
+          .c5bB { font: 800 11px Inter, sans-serif; fill: #0B4D2C; }
+          .c5bR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .c5bA { font: 700 11px Inter, sans-serif; fill: #00647D; }
+          .c5bM { font: 600 11px "SF Mono", ui-monospace, Menlo, monospace; fill: #10232A; }
+          .c5bMb { font: 600 13px "SF Mono", ui-monospace, Menlo, monospace; fill: #003E4E; }
+          .c5bN { font: 400 12px Inter, sans-serif; fill: #4B5F66; }
+        </style>
+
+        <text class="c5bH" x="30" y="26">mv ONTO A NAME THAT ALREADY EXISTS: THE OLD FILE IS GONE, AND NOTHING ASKED</text>
+
+        <g filter="url(#c5bSk)" fill="none" stroke="#10232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="230" y="40" width="420" height="34" rx="8" transform="rotate(-0.4 440 57)" fill="#F5F1E8"/>
+          <rect x="30" y="92" width="380" height="166" rx="10" transform="rotate(0.3 220 175)" fill="#FFFFFF"/>
+          <rect x="470" y="92" width="380" height="166" rx="10" transform="rotate(-0.3 660 175)" fill="#FFFFFF"/>
+          <rect x="48" y="122" width="164" height="112" rx="4" transform="rotate(-1.5 130 178)" fill="#FFFFFF"/>
+          <rect x="56" y="200" width="148" height="24" rx="3" fill="url(#c5bHc)" stroke="none"/>
+          <rect x="230" y="122" width="164" height="112" rx="4" transform="rotate(1.2 312 178)" fill="#FFFFFF"/>
+          <rect x="238" y="200" width="148" height="24" rx="3" fill="url(#c5bHc)" stroke="none"/>
+          <path d="M416 175 L462 175" marker-end="url(#c5bAr)"/>
+          <rect x="488" y="122" width="164" height="112" rx="4" transform="rotate(-1 570 178)" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <rect x="670" y="122" width="164" height="112" rx="4" transform="rotate(1.5 752 178)" fill="#FEF2F2" stroke="#FCA5A5" stroke-dasharray="6 5"/>
+        </g>
+
+        <text class="c5bMb" x="440" y="62" text-anchor="middle">$ mv tmp/scratch-1.txt backup/old.txt</text>
+
+        <text class="c5bA" x="46" y="112">BEFORE</text>
+        <text class="c5bM" x="60" y="144">tmp/</text>
+        <text class="c5bM" x="60" y="162">scratch-1.txt</text>
+        <text class="c5bS" x="60" y="182">first 3 lines</text>
+        <text class="c5bM" x="242" y="144">backup/</text>
+        <text class="c5bM" x="242" y="162">old.txt</text>
+        <text class="c5bS" x="242" y="182">last 3 lines</text>
+
+        <text class="c5bA" x="486" y="112">AFTER</text>
+        <text class="c5bM" x="500" y="144">backup/</text>
+        <text class="c5bM" x="500" y="162">old.txt</text>
+        <text class="c5bB" x="500" y="182">now the first 3 lines</text>
+        <text class="c5bS" x="500" y="200">header first</text>
+        <text class="c5bS" x="500" y="218">tmp/ no longer has it</text>
+        <text class="c5bR" x="682" y="144">old.txt, before</text>
+        <text class="c5bS" x="682" y="164">last 3 lines</text>
+        <text class="c5bR" x="682" y="190">replaced, no prompt</text>
+        <text class="c5bR" x="682" y="210">gone</text>
+
+        <text class="c5bN" x="30" y="284">Run in the sandbox on Ferncastle's constructed tree; rows from the Olist dataset (CC BY-NC-SA 4.0). mv -i would have asked.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a move onto an existing name is a delete of that file, carried out in silence; list the target first or add -i</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>cp and mv replace without asking<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>cp source target</code> copies; <code>mv source target</code> moves or renames. When <code>target</code> is an existing folder, the file goes inside it under its own name. When <code>target</code> is an existing file, it is replaced. The POSIX specification is plain about when <code>mv</code> asks: only with <code>-i</code>, or when the target cannot be written and you are at a terminal. For <code>cp</code>, POSIX describes the existing target being opened and truncated, and a prompt only with <code>-i</code>. In practice: no question, old contents gone.</p>
+        <p>Both take <code>-i</code>: "write a prompt to standard error" before replacing, and go ahead only on an answer starting with <code>y</code> (the macOS pages for both say so in those terms). The macOS <code>mv</code> page adds <code>-n</code>, "do not overwrite an existing file". <code>-n</code> is not in POSIX, so check the manual on any other machine before you rely on it.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>rm, rm -r, and why "no undo" is literal<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>rm file</code> removes a file. <code>rm -r folder</code> (POSIX says <code>-r</code> is equivalent to <code>-R</code>, "remove file hierarchies") removes a folder and everything under it. <code>-f</code> means "do not prompt for confirmation" and keeps quiet about names that do not exist. None of these move anything to a bin; the POSIX page describes removal and nothing that restores it. A file browser's Trash is a separate program's feature, and <code>rm</code> does not use it.</p>
+        <p><code>-i</code> asks before each file; the macOS page says it asks "regardless of the file's permissions". It is a good flag when you are unsure and a poor substitute for the habit from session 1: run <code>ls</code> with exactly the same pattern, read the list, then swap <code>ls</code> back to <code>rm</code>. Session 6 counts what an <code>rm -rf *</code> in the wrong folder costs on a copy; never try it on a real path.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>mkdir -p, and find to list<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>mkdir -p backup/2018/raw</code> creates every missing folder along the path. POSIX says an operand that names an existing folder "shall be ignored without error" under <code>-p</code>, which is why setup scripts use it: running the line twice is harmless. Plain <code>mkdir</code> on an existing folder fails.</p>
+        <p><code>find . -name '*.csv'</code> walks the current folder and everything below it and prints each path whose last part matches the pattern. With no action named, POSIX says <code>-print</code> is used, so the default is to list. Quote the pattern: unquoted, your shell expands <code>*.csv</code> against the current folder before <code>find</code> runs, and in zsh a pattern that matches nothing stops the line with "no matches found" (the NOMATCH option, on by default). <code>find</code> also has actions that change files. <code>-delete</code> is not one of the POSIX primaries, but many versions add it; read any <code>find</code> line with an action on the end as a delete or a write, and never run one on a real path to see what it matches. Run the listing form first. <code>find</code> is not in the sandbox.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>"I renamed the new export to the old name so the script would find it."</strong> A familiar pattern: a fresh export arrives as <code>orders (1).csv</code>, someone runs <code>mv</code> onto <code>orders.csv</code> to keep a script happy, and last month's file, the only copy with last month's corrections, is replaced. Nothing warned them. Copy the old one aside first (<code>cp orders.csv backup/</code>), or move with <code>-i</code> so the shell has to ask.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers README setup lines: curl, unzip, venv, git clone, docker run</span>
+      <h2>Read a setup line for what it touches</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Setup sections in other courses look like spells: six lines, pasted in order, and then the real work begins. Each line is an ordinary command, and each can be read with four questions. What does it read? What does it write, and where? Does it change your shell, so later lines behave differently? Does it delete or replace anything? Reading that much is enough to run the lines with your eyes open; the tools themselves are taught in their own courses.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A hand-drawn grid. Rows are six setup lines: curl -O a zip URL; unzip f.zip -d data/raw; python3 -m venv .venv; source .venv/bin/activate; git clone a repository URL; docker run an image. Columns are reads, writes, changes your shell, deletes or replaces. curl reads the network, writes f.zip in the current folder, and replaces a file of that name. unzip reads f.zip, writes into data/raw, and asks before replacing. venv writes a .venv folder. source changes PATH in this shell only, highlighted. git clone reads the network and writes a new folder named after the repo. docker run pulls the image if missing and writes into Docker's own storage.">
+        <defs>
+          <filter id="c5cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="61" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="c5cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00647D" stroke-width="1" opacity=".5"/></pattern>
+        </defs>
+        <style>
+          .c5cH { font: 800 12px Inter, sans-serif; fill: #10232A; }
+          .c5cL { font: 600 12px Inter, sans-serif; fill: #10232A; }
+          .c5cS { font: 400 11px Inter, sans-serif; fill: #4B5F66; }
+          .c5cB { font: 800 11px Inter, sans-serif; fill: #0B4D2C; }
+          .c5cR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .c5cA { font: 700 11px Inter, sans-serif; fill: #00647D; }
+          .c5cM { font: 600 11px "SF Mono", ui-monospace, Menlo, monospace; fill: #10232A; }
+          .c5cN { font: 400 12px Inter, sans-serif; fill: #4B5F66; }
+        </style>
+
+        <text class="c5cH" x="30" y="26">SIX README LINES, FOUR QUESTIONS EACH</text>
+
+        <g filter="url(#c5cSk)" fill="none" stroke="#10232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="40" width="820" height="298" rx="10" transform="rotate(0.2 440 189)" fill="#FFFFFF"/>
+          <rect x="34" y="44" width="812" height="32" rx="6" fill="url(#c5cHc)" stroke="none"/>
+          <path d="M36 78 L844 78 M36 122 L844 122 M36 166 L844 166 M36 210 L844 210 M36 254 L844 254 M36 298 L844 298" stroke="#C2D1D5" stroke-width="1.2"/>
+          <path d="M392 46 L392 334 M506 46 L506 334 M620 46 L620 334 M734 46 L734 334" stroke="#C2D1D5" stroke-width="1.2"/>
+          <rect x="624" y="216" width="106" height="34" rx="5" fill="#E2F7E9" stroke="#3DDB7C"/>
+        </g>
+
+        <text class="c5cA" x="46" y="65">THE LINE</text>
+        <text class="c5cL" x="402" y="65">READS</text>
+        <text class="c5cL" x="516" y="65">WRITES</text>
+        <text class="c5cL" x="630" y="65">YOUR SHELL</text>
+        <text class="c5cL" x="744" y="65">DELETES</text>
+
+        <text class="c5cM" x="46" y="104">curl -O https://example.com/f.zip</text>
+        <text class="c5cS" x="402" y="98">the network</text>
+        <text class="c5cS" x="516" y="98">f.zip, here</text>
+        <text class="c5cS" x="630" y="98">no</text>
+        <text class="c5cR" x="744" y="98">replaces</text>
+        <text class="c5cS" x="744" y="114">same name</text>
+
+        <text class="c5cM" x="46" y="148">unzip f.zip -d data/raw</text>
+        <text class="c5cS" x="402" y="142">f.zip</text>
+        <text class="c5cS" x="516" y="142">data/raw/...</text>
+        <text class="c5cS" x="630" y="142">no</text>
+        <text class="c5cS" x="744" y="142">asks before</text>
+        <text class="c5cS" x="744" y="158">replacing</text>
+
+        <text class="c5cM" x="46" y="192">python3 -m venv .venv</text>
+        <text class="c5cS" x="402" y="186">-</text>
+        <text class="c5cS" x="516" y="186">.venv/ folder</text>
+        <text class="c5cS" x="630" y="186">no</text>
+        <text class="c5cS" x="744" y="186">no</text>
+
+        <text class="c5cM" x="46" y="236">source .venv/bin/activate</text>
+        <text class="c5cS" x="402" y="230">activate</text>
+        <text class="c5cS" x="516" y="230">nothing</text>
+        <text class="c5cB" x="632" y="230">PATH, in this</text>
+        <text class="c5cB" x="632" y="244">shell only</text>
+        <text class="c5cS" x="744" y="230">no</text>
+
+        <text class="c5cM" x="46" y="280">git clone https://example.com/r.git</text>
+        <text class="c5cS" x="402" y="274">the network</text>
+        <text class="c5cS" x="516" y="274">r/, a new</text>
+        <text class="c5cS" x="516" y="290">folder</text>
+        <text class="c5cS" x="630" y="274">no</text>
+        <text class="c5cS" x="744" y="274">no</text>
+
+        <text class="c5cM" x="46" y="322">docker run &lt;image&gt;</text>
+        <text class="c5cS" x="402" y="316">image; pulls</text>
+        <text class="c5cS" x="402" y="330">if missing</text>
+        <text class="c5cS" x="516" y="316">Docker's own</text>
+        <text class="c5cS" x="516" y="330">storage</text>
+        <text class="c5cS" x="630" y="316">no</text>
+        <text class="c5cS" x="744" y="316">no</text>
+
+        <text class="c5cN" x="30" y="362">From each tool's own docs: curl(1), unzip(1), Python venv, git clone, docker run. The URLs are constructed placeholders.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - only one of the six changes the shell you are typing in, and it is the one that makes every later line behave differently</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The four-question table, line by line<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <thead><tr><th>Line</th><th>What it does, from its own docs</th><th>What it touches</th></tr></thead>
+          <tbody>
+            <tr><td><code>curl -O &lt;url&gt;</code></td><td>Downloads the URL and writes it to a local file named like the remote file; curl's manual says the file is saved in the current working directory.</td><td>Writes one file here. If a file of that name exists, curl's manual says "it is overwritten".</td></tr>
+            <tr><td><code>unzip f.zip</code></td><td>Extracts every file into the current folder by default; <code>-d exdir</code> extracts somewhere else; <code>-l</code> only lists.</td><td>Writes many files, here or in exdir. The manual says it asks before overwriting unless given <code>-o</code>.</td></tr>
+            <tr><td><code>python3 -m venv .venv</code></td><td>Creates the folder, with a <code>pyvenv.cfg</code> file and a <code>bin</code> subfolder holding a copy or link of Python (Python docs).</td><td>Writes a folder here. Changes nothing else yet.</td></tr>
+            <tr><td><code>source .venv/bin/activate</code></td><td>Runs the activate script in your current shell; the Python docs say activation prepends the environment's <code>bin</code> to your <code>PATH</code> and sets <code>VIRTUAL_ENV</code>.</td><td>Writes no file. Changes PATH for this shell, so <code>python</code> now means the environment's Python.</td></tr>
+            <tr><td><code>git clone &lt;url&gt;</code></td><td>Clones a repository into a newly created folder, named after the "humanish" part of the URL (git docs).</td><td>Writes a new folder here; refuses an existing folder that is not empty.</td></tr>
+            <tr><td><code>docker run &lt;image&gt;</code></td><td>"Create and run a new container from an image" (Docker docs); pulls the image first if it is not present locally.</td><td>Downloads into Docker's own storage and starts a container.</td></tr>
+          </tbody>
+        </table>
+        <p>Two extras appear in almost every README. <code>history</code> lists the commands you have typed (bash's manual: "with no options, display the command history list"), which is how you find the setup line you ran last week. <strong>Ctrl-C</strong> interrupts the command running in the foreground; bash's manual describes foreground processes as the ones that receive keyboard-generated signals such as SIGINT, which is what Ctrl-C usually sends. Use it to stop a download or a server you started by accident.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why <code>source</code> is different from every other line<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Every other command on the page runs as a separate program: it starts, does its work, and exits, and anything it changed in its own environment leaves with it. <code>source</code> is a shell builtin, and bash's manual says it reads and executes commands from the file "in the current shell environment". That is the whole trick: the activate script can change <code>PATH</code> because it runs inside the shell you are typing in, not in a child.</p>
+        <p>Two consequences follow, both from session 3's PATH search. First, the change lasts only as long as that shell: a new terminal tab starts without it, which is why a Python course tells you to activate again. Second, the order of README lines matters: a <code>pip install</code> after the activate line installs into whichever Python the PATH search finds first. The Python docs also say activation is not required, because you can call the environment's Python by its full path. How environments and packages work is taught in <a href="https://phoebefu6.github.io/learn-python-with-phoebe/">Learn Python with Phoebe</a>.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>git clone, docker run, ssh: name them, then follow the link<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>git clone</code> writes a whole repository, history included, into a new folder; what to do next (commit, branch, push) is taught in <a href="https://phoebefu6.github.io/learn-github-for-builders-with-phoebe/">GitHub for Builders with Phoebe</a>. <code>docker run</code> starts a container from an image; a containers course is planned on the same shelf, and until then the four-question read is enough to know it downloads and starts something. <code>ssh</code> opens a shell on another machine; once you are in, every line you type touches that machine, not yours. Read the prompt: it names the host. Questions you would answer with a query rather than a pipe belong in <a href="https://phoebefu6.github.io/learn-sql-with-phoebe/">Learn SQL with Phoebe</a>.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>"It worked yesterday, and today python cannot find the package."</strong> A familiar pattern: the setup lines ran in one terminal tab, including the activate line; the next morning a fresh tab has the system Python first on its PATH again, and the installed package is in a folder the new shell never looks in. Nothing broke. The <code>source</code> line changed one shell, and that shell closed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Back up, replace, delete on the copy, then classify Joss's second README</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">The sandbox below is a simulator running in this page, with its own copy of Ferncastle (constructed): nothing on your computer is read or written, and Reset restores everything. It knows <code>mkdir</code>, <code>cp</code>, <code>mv</code> and <code>rm</code> but not their <code>-i</code> flags, and not <code>find</code>, <code>curl</code>, <code>python3</code> or <code>git</code>; those stay as lines to read. The rows it prints are derived from the Brazilian E-Commerce Public Dataset by Olist, CC BY-NC-SA 4.0.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="On the left, a hand-drawn sheet headed Joss's second README with six numbered lines: 1 find . -name star.csv; 2 mkdir -p data/raw; 3 curl -O a ferncastle.zip URL; 4 unzip ferncastle.zip -d tilde/archive; 5 source .venv/bin/activate; 6 rm -r tmp. On the right, four bins. Reads only, in green: line 1, find lists names. Writes here: line 2 new folders, line 3 the zip, replacing a file of the same name. Writes elsewhere or changes the shell: line 4 extracts into the archive folder in home, outside the project; line 5 changes PATH in this shell. Deletes, no undo, in red: line 6, the tmp folder and everything in it.">
+        <defs>
+          <filter id="c5dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="67" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="c5dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00647D" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="c5dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#10232A" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .c5dH { font: 800 12px Inter, sans-serif; fill: #10232A; }
+          .c5dL { font: 600 12px Inter, sans-serif; fill: #10232A; }
+          .c5dS { font: 400 11px Inter, sans-serif; fill: #4B5F66; }
+          .c5dB { font: 800 11px Inter, sans-serif; fill: #0B4D2C; }
+          .c5dR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .c5dA { font: 700 11px Inter, sans-serif; fill: #00647D; }
+          .c5dM { font: 600 11px "SF Mono", ui-monospace, Menlo, monospace; fill: #10232A; }
+          .c5dN { font: 400 12px Inter, sans-serif; fill: #4B5F66; }
+        </style>
+
+        <text class="c5dH" x="30" y="26">SIX SETUP LINES SORTED INTO FOUR BINS, BEFORE ANY OF THEM RUNS</text>
+
+        <g filter="url(#c5dSk)" fill="none" stroke="#10232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="380" height="248" rx="8" transform="rotate(-0.5 220 168)" fill="#FFFFFF"/>
+          <rect x="44" y="58" width="150" height="16" rx="3" fill="url(#c5dHc)" stroke="none"/>
+          <path d="M44 118 L396 118 M44 150 L396 150 M44 182 L396 182 M44 214 L396 214 M44 246 L396 246" stroke="#C2D1D5" stroke-width="1.2"/>
+          <path d="M416 168 L452 168" marker-end="url(#c5dAr)"/>
+          <rect x="470" y="44" width="380" height="52" rx="10" transform="rotate(0.5 660 70)" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <rect x="470" y="108" width="380" height="52" rx="10" transform="rotate(-0.4 660 134)" fill="#FFFFFF"/>
+          <rect x="470" y="172" width="380" height="52" rx="10" transform="rotate(0.4 660 198)" fill="#E6F3F6"/>
+          <rect x="470" y="236" width="380" height="52" rx="10" transform="rotate(-0.4 660 262)" fill="#FEF2F2" stroke="#FCA5A5"/>
+        </g>
+
+        <text class="c5dA" x="202" y="71">JOSS'S SECOND README</text>
+        <text class="c5dM" x="48" y="106">1  find . -name '*.csv'</text>
+        <text class="c5dM" x="48" y="138">2  mkdir -p data/raw</text>
+        <text class="c5dM" x="48" y="170">3  curl -O https://example.com/ferncastle.zip</text>
+        <text class="c5dM" x="48" y="202">4  unzip ferncastle.zip -d ~/archive</text>
+        <text class="c5dM" x="48" y="234">5  source .venv/bin/activate</text>
+        <text class="c5dM" x="48" y="266">6  rm -r tmp</text>
+
+        <text class="c5dB" x="488" y="66">READS ONLY</text>
+        <text class="c5dS" x="488" y="84">1  find lists matching names, changes nothing</text>
+        <text class="c5dL" x="488" y="130">WRITES HERE</text>
+        <text class="c5dS" x="488" y="148">2 new folders · 3 the zip, replacing one of that name</text>
+        <text class="c5dL" x="488" y="194">WRITES ELSEWHERE, OR CHANGES THE SHELL</text>
+        <text class="c5dS" x="488" y="212">4 into ~/archive, outside the project · 5 PATH</text>
+        <text class="c5dR" x="488" y="258">DELETES, NO UNDO</text>
+        <text class="c5dS" x="488" y="276">6  the tmp folder and everything inside it</text>
+
+        <text class="c5dN" x="30" y="316">Joss, the README and the URL are constructed. The ~ in line 4 is the giveaway: it points at home, not here.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a path that starts with ~ or / in a setup line writes outside the folder you are standing in; find it before you paste</figcaption>
+    </figure>
+
+    <div class="cln-sandbox" data-try="mkdir -p backup ;; cp data/orders.csv backup/ ;; ls backup ;; cp tmp/scratch-2.txt backup/old.txt ;; head -1 backup/old.txt ;; mv tmp/scratch-1.txt backup/old.txt ;; ls backup/*.txt"></div>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Make a backup folder, twice.</strong> <code>mkdir -p</code> creates the folder the first time and says nothing the second time: an existing folder is not an error under <code>-p</code>. Then copy the orders file into it. A target that ends in a folder keeps the file's own name.</p>
+        <div class="prompt-box good"><span class="label">★ Step 1 · mkdir -p and cp into a folder</span>$ mkdir -p backup
+$ mkdir -p backup
+$ cp data/orders.csv backup/
+$ ls backup
+orders.csv</div>
+      </div>
+      <div class="step">
+        <p><strong>Check the copy is whole.</strong> A backup you have not counted is a hope. Both files should have the same number of lines.</p>
+        <div class="prompt-box good"><span class="label">★ Step 2 · count both</span>$ wc -l data/orders.csv backup/orders.csv
+1566 data/orders.csv
+1566 backup/orders.csv
+3132 total
+
+Your terminal may pad the numbers with spaces; the counts are the same.</div>
+      </div>
+      <div class="step">
+        <p><strong>Put a file in the way.</strong> Copy the last three lines of orders (left in <code>tmp/</code> by an earlier pipeline) to <code>backup/old.txt</code>, and look at its first line so you will recognise it later.</p>
+        <div class="prompt-box good"><span class="label">★ Step 3 · a target that already exists</span>$ cp tmp/scratch-2.txt backup/old.txt
+$ head -1 backup/old.txt
+11506,6122,2018-06-30,2018-07-27,05/07/2018,1,credit_card,62.15,35.60</div>
+      </div>
+      <div class="step">
+        <p><strong>Move onto it, on the copy.</strong> <code>mv</code> another file to the same name. Nothing asks. Look at the first line again: the row 11506 file is gone, and <code>tmp/</code> has lost the file you moved.</p>
+        <div class="prompt-box good"><span class="label">★ Step 4 · mv replaces in silence</span>$ mv tmp/scratch-1.txt backup/old.txt
+$ head -1 backup/old.txt
+order_id,customer_id,purchase_date,estimated_date,delivered_date,payment_seq,payment_type,payment_value,order_value
+$ ls tmp
+scratch-2.txt
+
+On your own machine, mv -i would have asked first. The sandbox does not know -i.</div>
+      </div>
+      <div class="step">
+        <p><strong>Delete with the list first.</strong> Run <code>ls</code> with the exact pattern you mean to delete, read it, then change only the first word.</p>
+        <div class="prompt-box good"><span class="label">★ Step 5 · ls, then rm, on the copy</span>$ ls backup/*.txt
+backup/old.txt
+$ rm backup/*.txt
+$ ls backup
+orders.csv</div>
+      </div>
+      <div class="step">
+        <p><strong>Classify Joss's second README without running it.</strong> Write the bin next to every line, and for each write, say where. None of these run in the sandbox; read them only. Then compare with the figure above.</p>
+        <div class="prompt-box good"><span class="label">★ Step 6 · read, classify, say where</span>find . -name '*.csv'                          READS ONLY: lists names below here
+mkdir -p data/raw                             WRITES HERE: new folders, harmless twice
+curl -O https://example.com/ferncastle.zip    WRITES HERE: replaces any ferncastle.zip
+unzip ferncastle.zip -d ~/archive             WRITES ELSEWHERE: into your home folder
+source .venv/bin/activate                     CHANGES THE SHELL: PATH, this tab only
+rm -r tmp                                     DELETES: tmp and all inside it, no undo
+
+Before line 6, run: ls tmp     (and read every name)</div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <p><strong>Two words to scan for in any setup block.</strong> A path that starts with <code>~</code> or <code>/</code> writes outside your project. A <code>source</code> (or its short form, a lone <code>.</code>) changes the shell you are typing in. Find both before you paste, and you know which lines deserve a second read.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 6</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Read one manual page to the end of its SYNOPSIS.</strong> In your own terminal, run <code>man cp</code>, decode its SYNOPSIS lines bracket by bracket, find the <code>-i</code> entry with <code>/-i</code>, then quit with <code>q</code>.</li>
+      <li><strong>Find your machine's flavour.</strong> Run <code>mv --help</code>. If it prints a full summary you have GNU tools (usually Linux or WSL); if it complains and prints one usage line you have BSD tools (usually a Mac). Note which.</li>
+      <li><strong>Classify a real README.</strong> Take the setup section of any course or repository you plan to use and put every line into the four columns: reads, writes where, changes the shell, deletes. Circle every <code>~</code>, <code>/</code> and <code>source</code>.</li>
+      <li><strong>Build the backup habit once.</strong> In a folder of your own, before you change a file, <code>mkdir -p backup</code>, <code>cp</code> the file in, and compare <code>wc -l</code> on both. Then make the change.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 5 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Maren runs <code>mv orders-new.csv orders.csv</code>, and <code>orders.csv</code> already exists. With no flags, what happens?</p>
+      <button class="qopt" type="button">A · mv stops with an error because the name is taken</button>
+      <button class="qopt" type="button">B · mv keeps both files, renaming the new one orders (1).csv</button>
+      <button class="qopt" type="button">C · The old orders.csv is replaced without a question, unless she adds -i or cannot write to it</button>
+      <button class="qopt" type="button">D · The old file goes to the Trash where she can restore it</button>
+      <p class="qwhy">POSIX mv prompts only with -i, or when the target cannot be written and the input is a terminal. Otherwise the existing file is replaced. No version of mv numbers copies, and nothing goes to a Trash.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">2 · What does <code>source .venv/bin/activate</code> change?</p>
+      <button class="qopt" type="button">A · It installs Python into the .venv folder</button>
+      <button class="qopt" type="button">B · It puts the environment's bin folder first on PATH (and sets VIRTUAL_ENV) in the current shell only</button>
+      <button class="qopt" type="button">C · It changes PATH for every terminal on the machine, permanently</button>
+      <button class="qopt" type="button">D · Nothing until the computer restarts</button>
+      <p class="qwhy">The folder was written earlier by python3 -m venv. source runs the activate script in the current shell, and the Python docs say activation prepends the environment's bin to PATH and sets VIRTUAL_ENV. A new tab starts without it.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · Maren is in <code>~/ferncastle</code>. Which README line writes outside that folder?</p>
+      <button class="qopt" type="button">A · <code>mkdir -p data/raw</code></button>
+      <button class="qopt" type="button">B · <code>curl -O https://example.com/ferncastle.zip</code></button>
+      <button class="qopt" type="button">C · <code>find . -name '*.csv'</code></button>
+      <button class="qopt" type="button">D · <code>unzip ferncastle.zip -d ~/archive</code></button>
+      <p class="qwhy">mkdir uses a relative path, so it writes inside ferncastle; curl -O saves in the current working directory; find only lists. unzip -d extracts into the folder named, and ~/archive starts at home, outside the project.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The Open Group Base Specifications Issue 8, IEEE Std 1003.1-2024: cp, mv, rm, mkdir, find</span><span class="note">When mv prompts; cp opening an existing target with truncation, prompt only with -i; rm -i, -f, -r equivalent to -R; mkdir -p ignores an existing folder; find with no expression uses -print, -delete not among its primaries; read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">macOS manual pages: man(1), less(1), mv(1), cp(1), rm(1), mkdir(1), curl(1), unzip(1)</span><span class="note">man's default pager is less; less keys; the mv SYNOPSIS, -i and -n; cp -i; rm -i; curl -O saves in the current directory and overwrites; unzip extracts here by default, -d, -l, asks before overwriting; read in the installed pages</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">bash(1), GNU bash 3.2.57 on macOS: source, history, job control</span><span class="note">source runs a file in the current shell environment; history lists past commands; foreground processes receive keyboard-generated signals such as SIGINT; read in the installed page</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Python documentation, venv; git documentation, git-clone; Docker documentation, docker container run</span><span class="note">What venv creation writes and what activation changes; clone into a new folder named from the URL; docker run creates and runs a container and pulls a missing image; read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Zsh manual, Options: NOMATCH</span><span class="note">An unquoted pattern with no match stops the line with an error; why the find pattern is quoted; read at source</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">--help on GNU tools</span><span class="note">Described as common practice on Linux; on macOS, mv --help was observed rejecting the option and printing its usage line</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Ferncastle, Maren, Joss, the second README and the example.com URLs</span><span class="note">Constructed for teaching; rows are derived, masked Olist rows (CC BY-NC-SA 4.0), and every output shown is printed by the sandbox</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 5 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Ask the command</b><span>man cmd (full page) · cmd --help on Linux · a wrong call prints usage. In less: Space, b, /word, n, h, q to quit.</span></div>
+      <div class="cheat-item"><b>Read a SYNOPSIS</b><span>[ ] optional · a | b pick one · plain words you supply · ... repeat.</span></div>
+      <div class="cheat-item"><b>cp, mv, rm</b><span>cp and mv replace an existing target silently; rm has no bin. Add -i to be asked. ls the pattern before any rm.</span></div>
+      <div class="cheat-item"><b>mkdir -p, find</b><span>mkdir -p a/b/c makes the whole path, safe to repeat. find . -name '*.csv' lists; quote the pattern; an action on the end changes files.</span></div>
+      <div class="cheat-item"><b>What a README line touches</b><span>Reads · writes where · changes the shell · deletes. ~ or / means outside the project; source changes this shell only.</span></div>
+      <div class="cheat-item"><b>Stop and look back</b><span>Ctrl-C interrupts the foreground command. history lists what you ran.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Maren can now read every line Joss sends, and say what it touches. Session 6 puts it all on one bench: the five-rung pipeline ladder from a fragile grep to the audited answer, customer 8683 with 10 orders, the stage counts that show where each row went, and the guarded and unguarded <code>rm</code> run side by side on a copy so the cost of an empty variable is a number, not a story.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 5 of 6 · learn-command-line-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="04-scripts-and-schedules.html">← Prev: Scripts and schedules</a> &nbsp;·&nbsp; <a href="06-the-pipe-bench.html">Next: The pipe bench →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/cln-data.js?v=1"></script>
+<script src="../assets/cln-live.js?v=3"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

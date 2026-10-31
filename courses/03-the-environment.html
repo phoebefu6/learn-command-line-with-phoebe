@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 3 of 6. The invisible settings every command runs inside: shell variables and export, PATH and why a command is not found, what single quotes, double quotes and no quotes do to a line, the empty-variable guard, and the locale that decides how sort orders text.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="The environment - learn command line with phoebe">
+<meta property="og:description" content="Session 3 of 6. Variables and export, the PATH search, quoting, and the guard that stops an empty variable from steering a delete.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-command-line-with-phoebe/courses/03-the-environment.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-command-line-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The environment - learn command line with phoebe">
+<meta name="twitter:description" content="Session 3 of 6. Why a command is not found, what export changes, and what the shell does to your quotes before any program runs.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-command-line-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 3 · The environment - learn command line with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-command-line-with-phoebe</a> / Session 3 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Command Line with Phoebe · Session 3 of 6</div>
+    <h1>The <span class="accent">environment</span>.</h1>
+    <p class="sub">Every command runs inside a set of settings you cannot see: where the shell looks for programs, what your home folder is, which values a program inherits, how text is compared. Tonight we make them visible. Variables and <code>export</code>, the PATH search behind every "command not found", what quotes actually do to a line before a program sees it, and the one guard that stops an empty variable from pointing a delete at your home folder.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Core</span>
+      <span class="chip audience">Analysts whose script "works on my machine"</span>
+      <span class="chip audience">Anyone who has seen "command not found"</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Variables, PATH, quoting</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: set, quote, guard</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Maren (constructed, like Ferncastle and its folder tree) can now count orders per customer with a pipe. Then two things go wrong in one afternoon. A tool Joss told her to install answers "command not found", although the installer said it succeeded. And a line that worked on <code>data/orders.csv</code> fails on the export in the folder called <code>exports 2018</code> the moment she stores the path in a variable. Neither is a data problem. Both live in the environment: the settings the shell carries and hands to every program it starts.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = type it yourself, in the sandbox</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> You can set a variable, use it and say whether a program you start will see it. You can read "command not found" as a statement about PATH, not about your data, and fix it. You can predict what the shell hands a program for single quotes, double quotes and no quotes. And you carry two guards into every script you write: quote every variable, and write <code>${VAR:?}</code> wherever an empty value would be dangerous.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers variables, $HOME and export</span>
+      <h2>The shell keeps a table of names</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A variable is a name the shell remembers for you. <code>FILE=data/orders.csv</code> stores the value; <code>$FILE</code> anywhere later in a line is replaced by it before the program runs. Some names are already set when you open a terminal: <code>$HOME</code> is your home folder, <code>$PWD</code> is where you stand, <code>$PATH</code> is where the shell looks for programs. The question that trips people is not how to set one. It is which programs can see it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="On the left, a hand-drawn table titled your shell's variables, with four rows. HOME equals /home/you, exported. PATH equals /usr/local/bin:/usr/bin:/bin, exported. FILE equals data/orders.csv, shell only. DATA equals exports 2018/orders 2018.csv, highlighted in green, marked exported after export DATA. An arrow labelled starts leads to a box on the right, a program you start such as wc, a script or python3. It receives a copy of HOME, PATH and DATA. FILE is not passed.">
+        <defs>
+          <filter id="c3aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="31" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="c3aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00647D" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="c3aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#10232A" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .c3aH { font: 800 12px Inter, sans-serif; fill: #10232A; }
+          .c3aL { font: 600 12px Inter, sans-serif; fill: #10232A; }
+          .c3aS { font: 400 11px Inter, sans-serif; fill: #4B5F66; }
+          .c3aB { font: 800 11px Inter, sans-serif; fill: #0B4D2C; }
+          .c3aA { font: 700 11px Inter, sans-serif; fill: #00647D; }
+          .c3aM { font: 600 11px "SF Mono", ui-monospace, Menlo, monospace; fill: #10232A; }
+          .c3aN { font: 400 12px Inter, sans-serif; fill: #4B5F66; }
+        </style>
+
+        <text class="c3aH" x="30" y="26">THE SHELL KEEPS A TABLE; EXPORT DECIDES WHAT A PROGRAM INHERITS</text>
+
+        <g filter="url(#c3aSk)" fill="none" stroke="#10232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="470" height="236" rx="10" transform="rotate(-0.3 265 162)" fill="#FFFFFF"/>
+          <path d="M44 96 L486 96 M44 136 L486 136 M44 176 L486 176" stroke="#C2D1D5" stroke-width="1.2"/>
+          <rect x="112" y="104" width="230" height="22" rx="3" fill="url(#c3aHc)" stroke="none"/>
+          <rect x="40" y="186" width="450" height="76" rx="8" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <path d="M506 160 L572 160" marker-end="url(#c3aAr)"/>
+          <rect x="580" y="70" width="270" height="186" rx="10" transform="rotate(0.5 715 163)" fill="#E6F3F6"/>
+          <path d="M822 82 L838 82 L844 90 L838 98 L822 98 Z M826 90 L828 90"/>
+        </g>
+
+        <text class="c3aA" x="48" y="66">YOUR SHELL'S VARIABLES</text>
+        <text class="c3aM" x="48" y="88">HOME</text>
+        <text class="c3aM" x="118" y="88">/home/you</text>
+        <text class="c3aS" x="380" y="88">exported</text>
+        <text class="c3aM" x="48" y="120">PATH</text>
+        <text class="c3aM" x="118" y="120">/usr/local/bin:/usr/bin:/bin</text>
+        <text class="c3aS" x="380" y="120">exported</text>
+        <text class="c3aM" x="48" y="160">FILE</text>
+        <text class="c3aM" x="118" y="160">data/orders.csv</text>
+        <text class="c3aS" x="380" y="160">shell only</text>
+        <text class="c3aM" x="52" y="208">DATA</text>
+        <text class="c3aM" x="118" y="208">exports 2018/orders 2018.csv</text>
+        <text class="c3aB" x="380" y="208">exported</text>
+        <text class="c3aM" x="52" y="234">$ export DATA</text>
+        <text class="c3aS" x="160" y="234">marks it for every program started later</text>
+        <text class="c3aS" x="52" y="252">without export, DATA would stay shell only, like FILE</text>
+
+        <text class="c3aA" x="539" y="150" text-anchor="middle">starts</text>
+        <text class="c3aA" x="598" y="96">A PROGRAM YOU START</text>
+        <text class="c3aS" x="598" y="114">wc, a script, python3</text>
+        <text class="c3aL" x="598" y="142">gets a copy of:</text>
+        <text class="c3aM" x="598" y="164">HOME</text>
+        <text class="c3aM" x="598" y="184">PATH</text>
+        <text class="c3aM" x="598" y="204">DATA</text>
+        <text class="c3aS" x="598" y="232">FILE: not passed</text>
+
+        <text class="c3aN" x="30" y="304">Values as the sandbox prints them; FILE stays in the shell because nobody exported it.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - setting a variable changes your shell; export is what lets a program you start see it</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Set it, use it, export it<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Three moves cover almost everything. <strong>Set:</strong> <code>FILE=data/orders.csv</code>, with no spaces around the <code>=</code>; with spaces the shell reads <code>FILE</code> as a command name and goes looking for a program called FILE. <strong>Use:</strong> <code>$FILE</code>, or <code>${FILE}</code> when letters follow straight after it, so <code>"${FILE}x"</code> is the value with an x on the end. <strong>Export:</strong> <code>export FILE</code>. The bash manual describes it exactly: the names are marked for automatic export to the environment of commands executed afterwards.</p>
+        <p>Without <code>export</code>, a variable is a shell variable: it lives in your session and works in any line you type there. With it, it becomes an environment variable: every program the shell starts gets a copy. <code>HOME</code> and <code>PATH</code> arrive already exported, which is how <code>python3</code> or a script knows where your home folder is. A copy is a copy: a program can change its own and yours does not move.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>An empty variable is not an empty word<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A name you never set expands to nothing, and the shell does not complain. Unquoted, it is worse than nothing: the bash manual says an unquoted expansion that results in no characters is removed, so it produces no word at all. In the sandbox, with <code>NOPE</code> never set, <code>wc -l $NOPE data/orders.csv</code> prints <code>1566 data/orders.csv</code> as if <code>$NOPE</code> had never been typed, and <code>echo "[$NOPE]"</code> prints <code>[]</code>.</p>
+        <p>That silence is harmless in a count and dangerous in a command that has a default. <code>cd</code> with no argument goes to <code>$HOME</code>, so <code>cd $SCRATCH</code> with SCRATCH unset quietly takes you home. Part 3 gives you the guard; the build-along shows both.</p>
+        <div class="prompt-box good"><span class="label">★ In the sandbox</span>$ echo "[$NOPE]"
+[]
+$ wc -l $NOPE data/orders.csv
+1566 data/orders.csv</div>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>"It works when I type it, and the script sees nothing."</strong> A familiar afternoon: an analyst sets an API key or a data path in the terminal, runs a script, and the script reports the value missing. The line was right; the variable was a shell variable. Set it with <code>export NAME=value</code> and the script, started from that same terminal, gets its copy. A new terminal window starts with a fresh table, which is what startup files in Part 2 are for.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers PATH, command not found and startup files</span>
+      <h2>How the shell finds a program</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">When the first word of your line has no slash in it, the shell does not know where that program lives. It looks. <code>$PATH</code> is a list of folders separated by colons, and the shell searches them left to right for an executable file with that name; the first match wins. "Command not found" means the search reached the end of the list without a match. Nothing more, and nothing about your data.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="At the top, the PATH value as the sandbox prints it: /usr/local/bin:/usr/bin:/bin. Below, three hand-drawn folder boxes left to right joined by arrows. /usr/local/bin is checked first and has no wc. /usr/bin has an executable wc, highlighted in green: first match wins and the search stops. /bin is never looked at, joined by a faint dashed arrow. Underneath, a red lane: typing wcc, all three folders are checked with no match, the shell prints command not found and the exit status is 127.">
+        <defs>
+          <filter id="c3bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="37" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="c3bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00647D" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="c3bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#10232A" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .c3bH { font: 800 12px Inter, sans-serif; fill: #10232A; }
+          .c3bL { font: 600 12px Inter, sans-serif; fill: #10232A; }
+          .c3bS { font: 400 11px Inter, sans-serif; fill: #4B5F66; }
+          .c3bB { font: 800 11px Inter, sans-serif; fill: #0B4D2C; }
+          .c3bA { font: 700 11px Inter, sans-serif; fill: #00647D; }
+          .c3bR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .c3bM { font: 600 13px "SF Mono", ui-monospace, Menlo, monospace; fill: #003E4E; }
+          .c3bN { font: 400 12px Inter, sans-serif; fill: #4B5F66; }
+        </style>
+
+        <text class="c3bH" x="30" y="26">TYPE wc: THE SHELL WALKS PATH LEFT TO RIGHT AND STOPS AT THE FIRST MATCH</text>
+
+        <g filter="url(#c3bSk)" fill="none" stroke="#10232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="42" width="430" height="36" rx="8" transform="rotate(-0.4 245 60)" fill="#F5F1E8"/>
+          <rect x="30" y="100" width="240" height="100" rx="10" transform="rotate(-0.6 150 150)" fill="#FFFFFF"/>
+          <rect x="320" y="100" width="240" height="100" rx="10" transform="rotate(0.5 440 150)" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <rect x="610" y="100" width="240" height="100" rx="10" transform="rotate(-0.4 730 150)" fill="#FFFFFF" stroke="#C2D1D5"/>
+          <path d="M274 150 L314 150" marker-end="url(#c3bAr)"/>
+          <path d="M564 150 L604 150" stroke="#C2D1D5" stroke-dasharray="5 5"/>
+          <rect x="40" y="186" width="44" height="8" rx="2" fill="url(#c3bHc)" stroke="none"/>
+          <circle cx="496" cy="58" r="10"/>
+          <path d="M503 65 L512 74"/>
+          <rect x="30" y="222" width="820" height="60" rx="10" transform="rotate(0.2 440 252)" fill="#FEF2F2" stroke="#FCA5A5"/>
+        </g>
+
+        <text class="c3bM" x="44" y="65">PATH=/usr/local/bin:/usr/bin:/bin</text>
+        <text class="c3bM" x="150" y="128" text-anchor="middle">/usr/local/bin</text>
+        <text class="c3bS" x="150" y="152" text-anchor="middle">checked first</text>
+        <text class="c3bS" x="150" y="170" text-anchor="middle">no file named wc</text>
+        <text class="c3bM" x="440" y="128" text-anchor="middle">/usr/bin</text>
+        <text class="c3bB" x="440" y="152" text-anchor="middle">an executable wc is here</text>
+        <text class="c3bB" x="440" y="170" text-anchor="middle">first match wins: run it</text>
+        <text class="c3bM" x="730" y="128" text-anchor="middle">/bin</text>
+        <text class="c3bS" x="730" y="152" text-anchor="middle">never looked at</text>
+        <text class="c3bS" x="730" y="170" text-anchor="middle">the search already stopped</text>
+
+        <text class="c3bM" x="48" y="246">$ wcc -l data/orders.csv</text>
+        <text class="c3bR" x="300" y="246">all three folders checked, no file named wcc</text>
+        <text class="c3bS" x="48" y="270">the shell prints "command not found"; exit status 127; no program ran, no file was opened</text>
+
+        <text class="c3bN" x="30" y="304">PATH as the sandbox prints it; which folder holds wc is a constructed illustration. Order and 127: bash manual.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - "command not found" is the end of a search through a list you can read and change</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Reading PATH, and the order the shell tries things<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>echo $PATH</code> prints the list. The sandbox prints <code>/usr/local/bin:/usr/bin:/bin</code>; yours will be longer. Read it left to right: that is the search order. The installed bash manual spells out the whole sequence for a name with no slash: first a shell function by that name, then a shell builtin (<code>cd</code>, <code>echo</code>, <code>export</code> are builtins, which is why they work even with an empty PATH), then each element of PATH for a folder containing an executable file by that name. If the search fails, bash prints an error and returns exit status 127.</p>
+        <p>Two consequences follow. A name with a slash skips the search entirely: <code>./count.sh</code> or <code>/usr/bin/wc</code> runs exactly that file. And when two folders both hold a program with the same name, the one further left wins, which is how a second Python install can quietly take over the word <code>python3</code>. bash also remembers where it found each program in a hash table, so it does not repeat the full search every time.</p>
+        <p>To ask the shell what it would run, without running it, read these. They are not part of the sandbox, so no output is printed here; try them in your own terminal.</p>
+        <div class="prompt-box good"><span class="label">★ To read, then try in your own terminal</span>command -v wc     # bash and zsh: prints the path or name the shell would use
+which wc          # a separate program on most systems; its output varies by system</div>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Adding a folder to PATH, and making it stick<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Installers often put a program in a folder that is not on your PATH yet, then print a line telling you to add it. The line almost always looks like this:</p>
+        <div class="prompt-box good"><span class="label">★ To read: prepend a folder to PATH</span>export PATH="$HOME/bin:$PATH"</div>
+        <p>Read it right to left. <code>$PATH</code> is the old list, kept whole at the end. <code>$HOME/bin:</code> goes in front, so that folder is searched first. The double quotes keep the result one word even if a folder name holds a space, and still let both <code>$</code> expand. <code>export</code> makes sure programs you start inherit the new list. Typed in a terminal, it lasts until that window closes.</p>
+        <p>To make it stick, the line goes into the startup file your shell reads when it starts. From the installed manuals on a Mac (zsh 5.9 and bash 3.2.57): zsh reads <code>~/.zshrc</code> whenever the shell is interactive, after <code>~/.zshenv</code> and, for a login shell, <code>~/.zprofile</code>. bash reads <code>~/.bashrc</code> for an interactive shell that is not a login shell, and for a login shell reads the first of <code>~/.bash_profile</code>, <code>~/.bash_login</code> and <code>~/.profile</code> that exists, not <code>~/.bashrc</code>. If a line in <code>~/.bashrc</code> seems ignored, check which kind of shell your terminal starts. After editing, open a new window: the file is read at start, not while you work.</p>
+        <div class="prompt-box bad"><span class="label">To read, never retype carelessly</span>echo 'export PATH="$HOME/bin:$PATH"' &gt;&gt; ~/.zshrc
+
+&gt;&gt; adds one line to the end of ~/.zshrc.
+A single &gt; instead would REPLACE the whole file with that one line.
+Safer: open ~/.zshrc in your editor and add the line by hand.</div>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>"The installer said success, and the terminal says command not found."</strong> A familiar pattern: the tool really is on disk, in a folder such as <code>~/.local/bin</code>, and that folder is not in PATH. Or it was added to the startup file and the same old window is still open. Read <code>echo $PATH</code>, find the folder the installer named, add it in front with the line above, open a new window. The install was never the problem; the search list was.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers quoting, ${VAR:?} and the locale</span>
+      <h2>What the shell does to your line first</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Between pressing Return and the program starting, the shell rewrites your line: it replaces <code>$NAME</code> with values, splits unquoted results at spaces, and expands <code>*</code> into file names. Quotes are how you tell it which of those to skip. Learn the three cases once and most "it worked on that file and not this one" puzzles go away.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="At the top, one command line: echo, then dollar HOME in double quotes, dollar HOME in single quotes, and dollar HOME with no quotes. Three arrows lead down to three columns. Double quotes: the dollar still expands, spaces stay inside one word; echo gets /home/you. Single quotes: every character literal, no expansion; echo gets the five characters dollar HOME. No quotes: expands, then splits at spaces and expands star patterns; echo gets /home/you, one word only because the value has no space. At the bottom, highlighted in green: echo prints /home/you $HOME /home/you.">
+        <defs>
+          <filter id="c3cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="41" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="c3cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00647D" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="c3cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#10232A" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .c3cH { font: 800 12px Inter, sans-serif; fill: #10232A; }
+          .c3cL { font: 600 12px Inter, sans-serif; fill: #10232A; }
+          .c3cS { font: 400 11px Inter, sans-serif; fill: #4B5F66; }
+          .c3cB { font: 800 11px Inter, sans-serif; fill: #0B4D2C; }
+          .c3cA { font: 700 11px Inter, sans-serif; fill: #00647D; }
+          .c3cM { font: 600 13px "SF Mono", ui-monospace, Menlo, monospace; fill: #10232A; }
+          .c3cN { font: 400 12px Inter, sans-serif; fill: #4B5F66; }
+        </style>
+
+        <text class="c3cH" x="30" y="26">ONE LINE, THREE QUOTING STYLES: WHAT THE SHELL HANDS echo</text>
+
+        <g filter="url(#c3cSk)" fill="none" stroke="#10232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="300" y="42" width="280" height="42" rx="8" transform="rotate(-0.5 440 63)" fill="#F5F1E8"/>
+          <path d="M404 88 L170 116" marker-end="url(#c3cAr)"/>
+          <path d="M468 88 L452 116" marker-end="url(#c3cAr)"/>
+          <path d="M524 88 L716 116" marker-end="url(#c3cAr)"/>
+          <rect x="30" y="122" width="240" height="118" rx="10" transform="rotate(-0.6 150 181)" fill="#FFFFFF"/>
+          <rect x="320" y="122" width="240" height="118" rx="10" transform="rotate(0.5 440 181)" fill="#E6F3F6"/>
+          <rect x="610" y="122" width="240" height="118" rx="10" transform="rotate(-0.4 730 181)" fill="#FFFFFF"/>
+          <rect x="44" y="210" width="110" height="22" rx="3" fill="url(#c3cHc)" stroke="none"/>
+          <rect x="334" y="210" width="70" height="22" rx="3" fill="url(#c3cHc)" stroke="none"/>
+          <rect x="624" y="210" width="80" height="22" rx="3" fill="url(#c3cHc)" stroke="none"/>
+          <rect x="190" y="258" width="500" height="36" rx="8" transform="rotate(0.4 440 276)" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <path d="M716 70 Q730 52 744 70 Q758 88 772 70"/>
+        </g>
+
+        <text class="c3cM" x="440" y="69" text-anchor="middle">echo "$HOME" '$HOME' $HOME</text>
+
+        <text class="c3cA" x="48" y="144">DOUBLE QUOTES "..."</text>
+        <text class="c3cS" x="48" y="164">$ still expands</text>
+        <text class="c3cS" x="48" y="182">spaces stay inside one word</text>
+        <text class="c3cL" x="48" y="202">echo gets:</text>
+        <text class="c3cM" x="50" y="226">/home/you</text>
+
+        <text class="c3cA" x="338" y="144">SINGLE QUOTES '...'</text>
+        <text class="c3cS" x="338" y="164">every character literal</text>
+        <text class="c3cS" x="338" y="182">no expansion at all</text>
+        <text class="c3cL" x="338" y="202">echo gets:</text>
+        <text class="c3cM" x="340" y="226">$HOME</text>
+
+        <text class="c3cA" x="628" y="144">NO QUOTES</text>
+        <text class="c3cS" x="628" y="164">expands, then splits at spaces</text>
+        <text class="c3cS" x="628" y="182">and expands * patterns</text>
+        <text class="c3cL" x="628" y="202">echo gets:</text>
+        <text class="c3cM" x="630" y="226">/home/you</text>
+        <text class="c3cS" x="712" y="226">no space, so one word</text>
+
+        <text class="c3cB" x="210" y="281">echo prints</text>
+        <text class="c3cM" x="300" y="282">/home/you $HOME /home/you</text>
+
+        <text class="c3cN" x="30" y="318">Printed by the sandbox. The third column breaks when the value holds a space: the build-along shows it.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - quotes are instructions to the shell, removed before the program runs; echo never sees a quote mark</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Single, double, none: the three rules<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The bash manual is exact. <strong>Single quotes</strong> preserve the literal value of every character inside them; nothing expands, and a single quote cannot appear inside single quotes. <strong>Double quotes</strong> preserve every character except <code>$</code>, the backtick and the backslash, which keep their special meaning (and <code>!</code> when history expansion is on in an interactive bash). So <code>"$FILE"</code> expands the variable but keeps the result as one word, spaces and all. <strong>No quotes</strong>: the value is expanded, then split into words at spaces, tabs and newlines, then any <code>*</code> in it is expanded into matching names.</p>
+        <p>The working habit that follows: <strong>double-quote every variable</strong> you use as an argument, <code>"$FILE"</code>, <code>"$HOME/bin"</code>. Use single quotes when you want the shell to leave text alone, such as a pattern for <code>grep</code> or <code>awk</code>: <code>awk -F, '{print $2}'</code> needs single quotes precisely so the shell does not replace <code>$2</code> before awk sees it.</p>
+        <p><strong>zsh differs on one point.</strong> zsh does not split an unquoted variable at spaces by default: its SH_WORD_SPLIT option is off, and is on only when zsh emulates sh or ksh. So <code>wc -l $DATA</code> on a value with a space works in a Mac's zsh and fails in bash, in a script that starts with <code>#!/bin/bash</code>, and in the sandbox, which behaves like bash. Quote anyway, and the line behaves the same in both shells.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>${VAR:?}: refuse to run with an empty value<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>From the bash manual's parameter expansion rules: <code>${parameter:?word}</code> means that if the parameter is null or unset, the shell writes an error to standard error and, in a script, exits; otherwise it substitutes the value. With no word, the message says the parameter is null or not set. It is one of the cheapest safety devices in the shell.</p>
+        <p>Why it matters is counted in session 6's bench. The line <code>cd $SCRATCH &amp;&amp; rm -rf *</code>, started in <code>~/ferncastle/tmp</code> with SCRATCH never set, runs <code>cd</code> with no argument, which goes to <code>$HOME</code>; the <code>*</code> then matches everything there. On the sandbox's copy that removes <strong>8 files (7,139 lines of data)</strong> against the <strong>2</strong> intended. The guarded form stops before anything runs and removes <strong>0</strong>:</p>
+        <div class="prompt-box good"><span class="label">★ In the sandbox: the guard refuses</span>$ cd "${SCRATCH:?}"
+bash: SCRATCH: parameter null or not set
+$ pwd
+/home/you/ferncastle
+
+Your own shell may word the message differently.</div>
+        <div class="prompt-box bad"><span class="label">To read only: never run this on a real folder</span>cd $SCRATCH &amp;&amp; rm -rf *          # SCRATCH empty: cd goes HOME, * matches everything there
+cd "${SCRATCH:?}" &amp;&amp; rm -rf ./*   # SCRATCH empty: stops with an error, removes nothing</div>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>LC_ALL: the variable that decides how text sorts<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Your locale is a set of environment variables, and <code>LC_ALL</code> overrides the rest. It decides, among other things, the order <code>sort</code> puts text in. The GNU sort manual says comparisons follow the locale's collation and advises setting <code>LC_ALL=C</code> when you need the plain byte order that is the same on every machine. The GNU join manual adds the rule that matters for data work: <code>join</code> expects its inputs sorted with the same collating sequence it uses itself, so <code>sort</code> and <code>join</code> must run under one locale, and <code>LC_ALL=C</code> on both is the recommended way.</p>
+        <p>Get it wrong and nothing errors. Session 6 joins orders to a <code>customers.csv</code> that was never sorted and gets <strong>7 of 1,508</strong> orders matched, and join may not warn you. The sandbox's <code>sort</code> always compares bytes, as <code>LC_ALL=C</code> does; a real terminal in a UTF-8 locale can order mixed-case or accented keys differently.</p>
+        <div class="prompt-box good"><span class="label">★ To read: pin the locale for the rest of this terminal</span>export LC_ALL=C</div>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The cleanup script that worked for a year.</strong> A familiar pattern: a nightly script empties a staging folder with <code>cd $STAGING &amp;&amp; rm -rf *</code>. It runs fine until the day it is started from a place where STAGING is not set, and <code>cd</code> obligingly goes home. Nobody changed the delete line; the environment changed underneath it. Quote the variable, guard it with <code>${STAGING:?}</code>, and delete <code>./*</code> rather than <code>*</code>, so the line can only ever touch the folder it names.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Set a variable, quote it, guard it</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Type every step into the sandbox below. It is a simulator running in this page: nothing is installed, nothing on your computer is read or written, and Reset gives you a fresh folder and a fresh variable table. It behaves like bash, including splitting unquoted variables, so where zsh on your Mac would behave differently the step says so. Line counts come from Ferncastle's rows, derived from the Brazilian E-Commerce Public Dataset by Olist, CC BY-NC-SA 4.0.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 316" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="At the top, a variable DIR holding the value exports 2018. Row one: ls with quoted DIR hands ls one argument, exports 2018, and ls lists orders 2018.csv, highlighted in green. Row two: ls with unquoted DIR; the shell cuts the value at the space into two chips, exports and 2018, outlined in red; ls reports two arguments, both missing: ls: exports: No such file or directory, and ls: 2018: No such file or directory. A note says that in zsh the unquoted form stays one word because SH_WORD_SPLIT is off unless zsh emulates sh or ksh.">
+        <defs>
+          <filter id="c3dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="53" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="c3dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00647D" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="c3dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#10232A" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .c3dH { font: 800 12px Inter, sans-serif; fill: #10232A; }
+          .c3dL { font: 600 12px Inter, sans-serif; fill: #10232A; }
+          .c3dS { font: 400 11px Inter, sans-serif; fill: #4B5F66; }
+          .c3dB { font: 800 11px Inter, sans-serif; fill: #0B4D2C; }
+          .c3dA { font: 700 11px Inter, sans-serif; fill: #00647D; }
+          .c3dR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .c3dM { font: 600 13px "SF Mono", ui-monospace, Menlo, monospace; fill: #10232A; }
+          .c3dN { font: 400 12px Inter, sans-serif; fill: #4B5F66; }
+        </style>
+
+        <text class="c3dH" x="30" y="26">DIR="exports 2018": ONE VALUE, TWO WORDS WHEN UNQUOTED (IN BASH)</text>
+
+        <g filter="url(#c3dSk)" fill="none" stroke="#10232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="300" height="44" rx="8" transform="rotate(-0.6 180 66)" fill="#FFFFFF"/>
+          <rect x="118" y="54" width="196" height="24" rx="3" fill="url(#c3dHc)" stroke="none"/>
+          <path d="M156 144 L212 144" marker-end="url(#c3dAr)"/>
+          <rect x="220" y="124" width="200" height="38" rx="8" transform="rotate(-1 320 143)" fill="#FFFFFF"/>
+          <path d="M424 144 L552 144" marker-end="url(#c3dAr)"/>
+          <rect x="560" y="116" width="290" height="54" rx="10" transform="rotate(0.5 705 143)" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <path d="M156 228 L212 228" marker-end="url(#c3dAr)"/>
+          <rect x="220" y="208" width="92" height="38" rx="8" transform="rotate(1.8 266 227)" fill="#FEF2F2" stroke="#FCA5A5"/>
+          <rect x="330" y="208" width="80" height="38" rx="8" transform="rotate(-1.6 370 227)" fill="#FEF2F2" stroke="#FCA5A5"/>
+          <path d="M316 200 L326 192 M316 192 L326 200"/>
+          <path d="M414 228 L552 228" marker-end="url(#c3dAr)"/>
+          <rect x="560" y="196" width="290" height="68" rx="10" transform="rotate(-0.4 705 230)" fill="#FEF2F2" stroke="#FCA5A5"/>
+        </g>
+
+        <text class="c3dM" x="44" y="71">DIR=</text>
+        <text class="c3dM" x="124" y="71">"exports 2018"</text>
+        <text class="c3dS" x="350" y="70">the value: one name holding a space</text>
+
+        <text class="c3dM" x="36" y="149">ls "$DIR"</text>
+        <text class="c3dM" x="320" y="149" text-anchor="middle">exports 2018</text>
+        <text class="c3dA" x="320" y="182" text-anchor="middle">ONE ARGUMENT</text>
+        <text class="c3dB" x="578" y="138">ls finds the folder</text>
+        <text class="c3dM" x="578" y="158">orders 2018.csv</text>
+
+        <text class="c3dM" x="36" y="233">ls $DIR</text>
+        <text class="c3dM" x="266" y="233" text-anchor="middle">exports</text>
+        <text class="c3dM" x="370" y="233" text-anchor="middle">2018</text>
+        <text class="c3dR" x="315" y="266" text-anchor="middle">TWO ARGUMENTS</text>
+        <text class="c3dR" x="578" y="216">two arguments, both missing</text>
+        <text class="c3dS" x="578" y="236">ls: exports: No such file or directory</text>
+        <text class="c3dS" x="578" y="254">ls: 2018: No such file or directory</text>
+
+        <text class="c3dN" x="30" y="296">In zsh, ls $DIR stays one word: SH_WORD_SPLIT is off unless zsh emulates sh or ksh. Quote anyway.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the split happens after the variable is replaced and before ls starts; quotes around "$DIR" switch it off</figcaption>
+    </figure>
+
+    <div class="cln-sandbox" data-try="echo $HOME|echo $PATH|FILE=data/orders.csv|wc -l &quot;$FILE&quot;|echo &quot;$HOME&quot; '$HOME' $HOME|cd &quot;${SCRATCH:?}&quot;"></div>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Read the variables you already have.</strong> Nothing is set by you yet; these arrive with the shell. The sandbox says <code>/bin/bash</code> for SHELL because it behaves like bash; on a new Mac yours names zsh. Your PATH will be longer.</p>
+        <div class="prompt-box good"><span class="label">★ Step 1 · echo the environment</span>$ echo $HOME
+/home/you
+$ echo $PWD
+/home/you/ferncastle
+$ echo $SHELL
+/bin/bash
+$ echo $PATH
+/usr/local/bin:/usr/bin:/bin</div>
+      </div>
+      <div class="step">
+        <p><strong>Set a variable, use it, export it.</strong> No spaces around the <code>=</code>. Inside double quotes the variable still expands. <code>export</code> prints nothing; its effect is on programs you start later.</p>
+        <div class="prompt-box good"><span class="label">★ Step 2 · set, use, export</span>$ FILE=data/orders.csv
+$ echo "The file is $FILE"
+The file is data/orders.csv
+$ wc -l "$FILE"
+1566 data/orders.csv
+$ export FILE</div>
+      </div>
+      <div class="step">
+        <p><strong>Watch the three quoting styles on one line.</strong> Predict the output before you press Return: double quotes expand, single quotes do not, no quotes expand and would split if the value had a space.</p>
+        <div class="prompt-box good"><span class="label">★ Step 3 · one line, three quotes</span>$ echo "$HOME" '$HOME' $HOME
+/home/you $HOME /home/you</div>
+      </div>
+      <div class="step">
+        <p><strong>A plain path survives without quotes.</strong> The value has no space, so splitting it changes nothing and both forms print the same count. This is exactly why the missing quotes go unnoticed for weeks.</p>
+        <div class="prompt-box good"><span class="label">★ Step 4 · no space, no difference yet</span>$ DATA=data/orders.csv
+$ wc -l $DATA
+1566 data/orders.csv
+$ wc -l "$DATA"
+1566 data/orders.csv</div>
+      </div>
+      <div class="step">
+        <p><strong>Now the export with a space in its path.</strong> Unquoted, bash (and the sandbox) cuts the value into three words before <code>wc</code> starts: three arguments, none of them the file, exit status 1. Quoted, one argument, 879 lines (878 rows plus the header). In zsh the unquoted line would work, because zsh does not split unquoted variables by default; the quoted line works in both.</p>
+        <div class="prompt-box good"><span class="label">★ Step 5 · the space splits, in bash</span>$ DATA="exports 2018/orders 2018.csv"
+$ wc -l $DATA
+wc: exports: No such file or directory
+wc: 2018/orders: No such file or directory
+wc: 2018.csv: No such file or directory
+0 total
+$ wc -l "$DATA"
+879 exports 2018/orders 2018.csv</div>
+      </div>
+      <div class="step">
+        <p><strong>Let the guard refuse, then see what the unguarded form does.</strong> Move into tmp. With SCRATCH never set, <code>"${SCRATCH:?}"</code> stops with an error and you stay put. The unguarded <code>cd $SCRATCH</code> gets no argument at all and takes you home without a word. No delete is run here; session 6 counts what a delete after that <code>cd</code> would remove.</p>
+        <div class="prompt-box good"><span class="label">★ Step 6 · guarded and unguarded cd</span>$ cd tmp
+$ cd "${SCRATCH:?}"
+bash: SCRATCH: parameter null or not set
+$ pwd
+/home/you/ferncastle/tmp
+$ cd $SCRATCH
+$ pwd
+/home/you
+$ cd ferncastle</div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <p><strong>Two habits, every script, from today.</strong> Write every variable as <code>"$NAME"</code>. And wherever an empty value would change what a line touches, a <code>cd</code>, an <code>rm</code>, a path you write to, write <code>"${NAME:?}"</code> instead. Session 4 turns these into the first lines of a script.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 4</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Read your own PATH.</strong> In your terminal run <code>echo $PATH</code> and write the folders one per line, in order. Then run <code>command -v python3</code> (or any tool you use) and find which line of your list it came from.</li>
+      <li><strong>Find your startup file.</strong> Check whether your shell is zsh or bash with <code>echo $SHELL</code>, then look for <code>~/.zshrc</code> or <code>~/.bashrc</code> with <code>ls -a ~</code>. Read it without changing it, and mark every line that sets or exports a variable.</li>
+      <li><strong>Break and fix quoting in the sandbox.</strong> Set <code>DIR="exports 2018"</code>, run <code>ls $DIR</code> and <code>ls "$DIR"</code>, and explain the two outputs in one sentence each. Add one sentence on what zsh would do with the first.</li>
+      <li><strong>Guard a line you already use.</strong> Take any command you run with a variable in it and rewrite it with <code>"$NAME"</code>, or <code>"${NAME:?}"</code> if an empty value would be harmful. Bring both versions to session 4.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 3 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Maren types <code>DATA=data/orders.csv</code>, then runs a script that reads <code>$DATA</code>. The script reports DATA as empty. What is the most likely reason?</p>
+      <button class="qopt" type="button">A · Variable names must be lowercase to reach a script</button>
+      <button class="qopt" type="button">B · The file data/orders.csv does not exist</button>
+      <button class="qopt" type="button">C · DATA is a shell variable; without export, programs she starts do not get a copy of it</button>
+      <button class="qopt" type="button">D · Scripts can only read variables set in a startup file</button>
+      <p class="qwhy">Setting a variable changes only her shell's table. export marks it for the environment of commands started afterwards, so <code>export DATA</code> (or <code>export DATA=data/orders.csv</code>) fixes it. Case does not matter, the file is never consulted, and a startup file is only one place to set a variable.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · After an install, <code>mytool</code> gives "command not found". What has the shell actually told her?</p>
+      <button class="qopt" type="button">A · It searched every folder in PATH, left to right, and none held an executable called mytool; the exit status is 127</button>
+      <button class="qopt" type="button">B · The tool is installed but its data files are corrupt</button>
+      <button class="qopt" type="button">C · The current folder has no file called mytool, so she must cd to where it was installed</button>
+      <button class="qopt" type="button">D · The terminal application is out of date</button>
+      <p class="qwhy">For a name with no slash, the shell checks functions and builtins, then each PATH folder for an executable file by that name, and returns 127 if none matches. The current folder is not searched unless it is in PATH. The fix is to add the install folder to PATH, or to run the tool by its full path.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · Which line prints the five characters <code>$HOME</code> rather than the path to her home folder?</p>
+      <button class="qopt" type="button">A · <code>echo "$HOME"</code></button>
+      <button class="qopt" type="button">B · <code>echo $HOME</code></button>
+      <button class="qopt" type="button">C · <code>echo ${HOME}</code></button>
+      <button class="qopt" type="button">D · <code>echo '$HOME'</code></button>
+      <p class="qwhy">Single quotes preserve the literal value of every character, so nothing expands. Double quotes keep <code>$</code> special, so A expands; B and C expand with no quotes at all. The braces in C only mark where the name ends.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">GNU Bash Reference Manual: Shell Parameter Expansion, Word Splitting, Quoting, Bourne Shell Variables, Command Search and Execution</span><span class="note">${parameter:?word}, an empty unquoted expansion removed, splitting of unquoted results, HOME as the default for cd, the PATH search; read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">bash(1), GNU bash 3.2.57 on macOS: QUOTING, COMMAND EXECUTION, INVOCATION, export, command</span><span class="note">Single and double quotes; function, builtin, then PATH, the hash table and exit status 127; ~/.bashrc vs ~/.bash_profile; export marks names for the environment; command -v; read in the installed manual</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Zsh manual, Options: SH_WORD_SPLIT; zsh(1), zsh 5.9: STARTUP/SHUTDOWN FILES</span><span class="note">zsh does not split unquoted parameter expansions unless SH_WORD_SPLIT is set, which is on only in sh and ksh emulation; .zshenv, .zprofile and .zshrc read order; read at source and in the installed manual</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">GNU Coreutils manual 9.12: sort invocation, join invocation and Pre-sorting</span><span class="note">Locale collation and the LC_ALL=C advice; sort and join under one collating sequence; read at source</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">which</span><span class="note">Named only: a separate program whose output differs between systems, so none is shown; command -v is the documented builtin</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Ferncastle, Maren, Joss, the folder tree and the folder with a space</span><span class="note">Constructed for teaching; the rows are derived, masked Olist rows (CC BY-NC-SA 4.0), and the counts are printed by the sandbox or measured by session 6's bench</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 3 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Set, use, export</b><span>NAME=value (no spaces) · "$NAME" or "${NAME}" · export NAME so programs you start get a copy.</span></div>
+      <div class="cheat-item"><b>PATH order</b><span>Colon list, searched left to right, first match wins. Not found = no folder matched, exit 127. A name with a slash skips the search.</span></div>
+      <div class="cheat-item"><b>Quotes</b><span>'single' = every character literal · "double" = $ ` \ stay special, one word · none = expand, split, glob.</span></div>
+      <div class="cheat-item"><b>${VAR:?}</b><span>Refuses a null or unset value before the line runs. Use it on every cd, rm or output path built from a variable.</span></div>
+      <div class="cheat-item"><b>LC_ALL=C</b><span>Byte order, same on every machine. sort and join must share one locale.</span></div>
+      <div class="cheat-item"><b>Startup files</b><span>zsh: ~/.zshrc (interactive). bash: ~/.bashrc (interactive, not login), ~/.bash_profile (login). Open a new window after editing.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Maren's pipeline works in her terminal, with her variables and her PATH. Session 4 puts it in a script file and hands it to cron to run every weekday morning, where the environment is not hers at all: a plain sh, a short default PATH, no startup file. Everything from tonight, quoting, <code>${1:?}</code>, absolute paths, is what keeps that job from failing silently at 6:15.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 3 of 6 · learn-command-line-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="02-pipes-and-filters.html">← Prev: Pipes and filters</a> &nbsp;·&nbsp; <a href="04-scripts-and-schedules.html">Next: Scripts and schedules →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/cln-data.js?v=1"></script>
+<script src="../assets/cln-live.js?v=3"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

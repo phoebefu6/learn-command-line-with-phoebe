@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Six sessions on the terminal every other data course assumes: where you are and what a command touches, pipes and filters, the environment and PATH, scripts and cron, the commands other courses type without explaining, and a pipe bench with a sandboxed shell on 1,565 real order rows. Free, by Phoebe Fu.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Learn Command Line with Phoebe">
+<meta property="og:description" content="The terminal, taught to data people: read before you run, know what a command touches, and answer a question with a pipeline you can audit.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-command-line-with-phoebe/">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-command-line-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Learn Command Line with Phoebe">
+<meta name="twitter:description" content="A sandboxed shell, real rows, five rungs to the audited answer and two ways to make it worse.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-command-line-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Learn Command Line with Phoebe</title>
+<link rel="stylesheet" href="assets/style.css?v=1">
+<style>
+
+  .stats-row { display: flex; gap: 2.4rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .stat b { display: block; font-size: 2.1rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: .72rem; opacity: 1; text-transform: uppercase; letter-spacing: .09em; font-weight: 600; }
+
+  .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .course-card {
+    border: 1px solid var(--hairline);
+    border-top: 4px solid var(--diff, var(--indigo));
+    border-radius: var(--radius);
+    padding: 1.2rem 1.3rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    text-decoration: none;
+    color: var(--ink);
+    background: #fff;
+    transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+    position: relative;
+  }
+  .course-card:hover { border-color: var(--indigo-soft); border-top-color: var(--diff, var(--indigo)); box-shadow: 0 8px 28px rgba(var(--shadow-rgb),.16); transform: translateY(-3px); }
+  .course-card .cicon { font-size: 1.7rem; line-height: 1; }
+  .course-card .cnum { font-size: .72rem; font-weight: 700; color: var(--indigo); text-transform: uppercase; letter-spacing: .1em; }
+  .course-card h3 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; }
+  .course-card p { font-size: .85rem; color: var(--muted); flex: 1; }
+  .course-card .meta { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+  .diff-legend { display: flex; gap: 1rem; margin-top: 1.6rem; font-size: .74rem; color: var(--muted); font-weight: 600; flex-wrap: wrap; }
+  .diff-legend i { display: inline-block; width: .85rem; height: .35rem; border-radius: 999px; margin-right: .35rem; vertical-align: middle; }
+
+  .paths { margin-top: 2.6rem; }
+  .paths h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .3rem; }
+  .paths .plede { color: var(--muted); font-size: .92rem; margin-bottom: .8rem; }
+  .path { display: flex; gap: .55rem; align-items: center; padding: .75rem 0; border-bottom: .5px solid var(--hairline); flex-wrap: wrap; }
+  .path:last-child { border-bottom: none; }
+  .path b { min-width: 15.5rem; font-size: .9rem; }
+  .path .pstep { background: var(--indigo-50); color: var(--indigo-deep); border-radius: 999px; padding: .16rem .68rem; font-weight: 700; font-size: .8rem; text-decoration: none; transition: all .12s ease; }
+  .path .pstep:hover { background: var(--indigo); color: #fff; }
+  .path .parr { color: var(--muted); font-weight: 700; }
+
+  .mm-section { margin-top: 1.6rem; }
+  .mm-section h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .2rem; }
+  .mm-section .mm-lede { color: var(--muted); font-size: .92rem; margin-bottom: .4rem; }
+  .mm-wrap { border: 1px solid var(--hairline); border-radius: var(--radius); background: linear-gradient(180deg,#fff,var(--indigo-50)); padding: .6rem; overflow-x: auto; }
+  .mm-svg { width: 100%; height: auto; display: block; max-width: 60rem; margin: 0 auto; min-width: 34rem; }
+  .mm-link { cursor: pointer; text-decoration: none; }
+  .mm-node rect { transition: opacity .15s ease, filter .15s ease; }
+  .mm-node text { pointer-events: none; }
+  .mm-link:hover .mm-node rect { filter: brightness(1.06); }
+  .mm-edge { transition: opacity .15s ease; }
+
+  .not-this { border: 1px solid var(--hairline); border-left: 4px solid var(--clay); border-radius: var(--radius); background: #fff; padding: 1.1rem 1.3rem; margin-top: 1.2rem; }
+  .not-this h3 { font-size: .95rem; font-weight: 800; margin-bottom: .5rem; }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn with Phoebe · Programming and tools</div>
+    <h1>Learn <span class="accent">Command Line</span> with Phoebe</h1>
+    <p class="sub">The terminal every other course assumes, taught to data people. Read a command before you run it, say what it will touch, and answer a real question with a pipeline you can check against an audited answer. Six sessions: where you are, pipes and filters, the environment and PATH, scripts and schedules, the commands other courses type without explaining, and a bench with a sandboxed shell in your browser holding real order rows.</p>
+    <div class="stats-row">
+      <div class="stat"><b data-count="6">6</b><span>sessions</span></div>
+      <div class="stat"><b data-count="1565">1,565</b><span>real order rows on the bench</span></div>
+      <div class="stat"><b data-count="1508">1,508</b><span>orders, audited</span></div>
+      <div class="stat"><b data-count="5">5</b><span>rungs to the audited answer</span></div>
+      <div class="stat"><b data-count="45">45</b><span>min per session</span></div>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>The six sessions 🧭 <span style="font-size:.85rem;font-weight:600;color:var(--muted)">· from "where am I?" to a pipeline you can audit</span></h2>
+      <p class="plede">The running case is <strong>Ferncastle, a constructed online kitchenware shop</strong>. Maren, its analyst, has been sent the order export as a folder of CSV files and a note from Joss, the data engineer: "just run these three commands". Ferncastle and its people are invented for teaching, and every page says so. The rows are real: derived, masked rows from the Brazilian E-Commerce Public Dataset by Olist, the same export the Excel and Sheets course works on in a spreadsheet.</p>
+    </div>
+    <div class="course-grid">
+      <a class="course-card" href="courses/01-where-am-i.html" style="--diff:#34D399">
+        <span class="cicon">💻</span>
+        <span class="cnum">Session 1 · foundations</span>
+        <h3>Where am I?</h3>
+        <p>What happens when you press Return, paths you can say out loud, and the ten-second read before any command: does it read, write or delete?</p>
+        <span class="meta"><span class="pill amber">▶ Start here</span></span>
+      </a>
+      <a class="course-card" href="courses/02-pipes-and-filters.html" style="--diff:#FBBF24">
+        <span class="cicon">🚰</span>
+        <span class="cnum">Session 2 · core</span>
+        <h3>Pipes and filters</h3>
+        <p>One program's output into the next. head, tail, wc, cut, grep, sort, uniq and tr on the Ferncastle export, with its header, its payment rows and its IDs that are almost the same text.</p>
+        <span class="meta"><span class="pill">sort before uniq</span></span>
+      </a>
+      <a class="course-card" href="courses/03-the-environment.html" style="--diff:#FBBF24">
+        <span class="cicon">🧭</span>
+        <span class="cnum">Session 3 · core</span>
+        <h3>The environment</h3>
+        <p>Variables, export and PATH: how the shell finds a command. Single against double quotes, the guard that refuses an empty variable, and why sort and join should share a locale.</p>
+        <span class="meta"><span class="pill">PATH and quoting</span></span>
+      </a>
+      <a class="course-card" href="courses/04-scripts-and-schedules.html" style="--diff:#FB923C">
+        <span class="cicon">⏰</span>
+        <span class="cnum">Session 4 · deeper</span>
+        <h3>Scripts and schedules</h3>
+        <p>Turn a pipeline into a script with arguments and an exit status, then run it on a schedule with cron, read at the POSIX spec, including the environment cron does not give you.</p>
+        <span class="meta"><span class="pill">cron, five fields</span></span>
+      </a>
+      <a class="course-card" href="courses/05-the-commands-other-courses-assume.html" style="--diff:#FB923C">
+        <span class="cicon">🧰</span>
+        <span class="cnum">Session 5 · deeper</span>
+        <h3>The commands other courses assume</h3>
+        <p>The lines other courses type without explaining: man, less, cp, mv, rm, find, curl, a Python virtual environment, git clone. Read each one for what it touches before you run it.</p>
+        <span class="meta"><span class="pill">read, then run</span></span>
+      </a>
+      <a class="course-card" href="courses/06-the-pipe-bench.html" style="--diff:#F87171">
+        <span class="cicon">🧪</span>
+        <span class="cnum">Session 6 · bench night</span>
+        <h3>The pipe bench</h3>
+        <p>A sandboxed shell holding 1,565 real order rows. Five rungs from cat and grep to the pipeline that matches the audited answer, an rm -rf habit run on a copy, and the counts uniq splits when you skip the sort.</p>
+        <span class="meta"><span class="pill amber">★ the bench</span></span>
+      </a>
+    </div>
+    <div class="diff-legend">
+      <span><i style="background:#34D399"></i>foundations</span>
+      <span><i style="background:#FBBF24"></i>core</span>
+      <span><i style="background:#FB923C"></i>deeper</span>
+      <span><i style="background:#F87171"></i>bench night</span>
+    </div>
+  </section>
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>Your passport 🎫</h2>
+      <p class="plede">Clear all three quiz questions in a session and it gets stamped. Six stamps means you can find your way around a folder, read any command for what it touches, build and audit a pipeline, fix a PATH, schedule a script, and guard a cleanup line against an empty variable. Stamps live in this browser only.</p>
+    </div>
+    <div class="pp-strip"></div>
+  </section>
+  <section class="section">
+    <div class="not-this">
+      <h3>What this is not, so you land in the right place 🧭</h3>
+      <table class="clean">
+        <tr><th>If your question is</th><th>Go here instead</th></tr>
+        <tr><td>How do I commit, branch and open a pull request?</td><td><a href="https://phoebefu6.github.io/learn-github-for-builders-with-phoebe/">GitHub for Builders ↗</a></td></tr>
+        <tr><td>How do I write the analysis in Python?</td><td><a href="https://phoebefu6.github.io/learn-python-with-phoebe/">Learn Python ↗</a></td></tr>
+        <tr><td>How do I query the data properly, joins and all?</td><td><a href="https://phoebefu6.github.io/learn-sql-with-phoebe/">Learn SQL ↗</a></td></tr>
+        <tr><td>Can I answer the same questions in a spreadsheet?</td><td><a href="https://phoebefu6.github.io/learn-excel-sheets-with-phoebe/">Excel and Sheets ↗</a></td></tr>
+        <tr><td><strong>Someone handed me a terminal, a folder and a list of commands. What do they do, and how do I get my own answer out?</strong></td><td><strong>you are in the right place</strong></td></tr>
+      </table>
+      <p style="margin-top:.7rem;font-size:.86rem;color:var(--muted)"><strong>The shell itself: paths, pipes, the environment, scripts and schedules.</strong> Version control, programming, querying and containers are taught next door; a containers course is planned on the same shelf.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="paths">
+      <h2>Choose your path 🗺️</h2>
+      <p class="plede">Three doors into the same habit: read the line, know what it touches, check the answer.</p>
+      <div class="path"><b>📂 I was sent a folder of CSVs</b>
+        <a class="pstep" href="courses/01-where-am-i.html">1</a><span class="parr">→</span>
+        <a class="pstep" href="courses/02-pipes-and-filters.html">2</a><span class="parr">→</span>
+        <a class="pstep" href="courses/06-the-pipe-bench.html">6</a>
+        <span style="font-size:.82rem;color:var(--muted)">find it, pipe it, audit it</span>
+      </div>
+      <div class="path"><b>📜 A README says "just run this"</b>
+        <a class="pstep" href="courses/01-where-am-i.html">1</a><span class="parr">→</span>
+        <a class="pstep" href="courses/05-the-commands-other-courses-assume.html">5</a><span class="parr">→</span>
+        <a class="pstep" href="courses/03-the-environment.html">3</a>
+        <span style="font-size:.82rem;color:var(--muted)">read it, check what it touches, fix the PATH</span>
+      </div>
+      <div class="path"><b>🧭 The whole toolkit</b>
+        <a class="pstep" href="courses/01-where-am-i.html">1</a><span class="parr">→</span>
+        <a class="pstep" href="courses/02-pipes-and-filters.html">2</a><span class="parr">→</span>
+        <a class="pstep" href="courses/03-the-environment.html">3</a><span class="parr">→</span>
+        <a class="pstep" href="courses/04-scripts-and-schedules.html">4</a><span class="parr">→</span>
+        <a class="pstep" href="courses/05-the-commands-other-courses-assume.html">5</a><span class="parr">→</span>
+        <a class="pstep" href="courses/06-the-pipe-bench.html">6</a>
+        <span style="font-size:.82rem;color:var(--muted)">from the first prompt to a scheduled, audited pipeline</span>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="not-this">
+      <h3>What is real here, and what is not 🔎</h3>
+      <table class="clean">
+        <tr><th>Thing</th><th>Status</th></tr>
+        <tr><td>1,565 order rows, 1,370 customers, the customer and item files</td><td><strong>Real.</strong> Derived, masked rows of the Brazilian E-Commerce Public Dataset by Olist (Kaggle, CC BY-NC-SA 4.0); no original IDs, no review text, no zip codes</td></tr>
+        <tr><td>Every count the sandbox prints</td><td><strong>Computed in your browser</strong> on those rows, and reproduced by an independent Python program on every number</td></tr>
+        <tr><td>The shell in the page</td><td><strong>A simulator</strong> of the commands taught here. Nothing runs on your computer and nothing of yours is read or written; its sort compares bytes, as LC_ALL=C does</td></tr>
+        <tr><td>Flags, defaults and behaviours of the commands</td><td><strong>Read at source</strong> in the GNU Coreutils manual, the POSIX specification and the bash and zsh manuals</td></tr>
+        <tr><td>Ferncastle, Maren, Joss, the folder tree, the CRLF copy and the folder with a space</td><td><strong>Constructed,</strong> for teaching</td></tr>
+      </table>
+    </div>
+  </section>
+  <section class="section mm-section">
+    <h2>The knowledge map 🧠</h2>
+    <p class="mm-lede">The whole path at a glance - hover a session to spotlight its concepts, click any node to jump in.</p>
+    <div class="mm-wrap"><div id="mindmap"></div></div>
+  </section>
+  <footer class="pagefoot">
+    <span>learn-command-line-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span>Neighbours on the shelf: <a href="https://phoebefu6.github.io/learn-github-for-builders-with-phoebe/">GitHub for Builders ↗</a> &nbsp;·&nbsp; <a href="https://phoebefu6.github.io/learn-python-with-phoebe/">Learn Python ↗</a> &nbsp;·&nbsp; <a href="https://phoebefu6.github.io/learn-excel-sheets-with-phoebe/">Excel and Sheets ↗</a></span>
+  </footer>
+</main>
+<script>
+window.MINDMAP_DATA = {
+ "title": "Command\nLine",
+ "centerColor": "#003E4E",
+ "sessions": [
+  {
+   "label": "Where am I?",
+   "href": "courses/01-where-am-i.html",
+   "color": "#34D399",
+   "concepts": [
+    {
+     "label": "Terminal, shell, program",
+     "href": "courses/01-where-am-i.html"
+    },
+    {
+     "label": "Absolute vs relative",
+     "href": "courses/01-where-am-i.html"
+    },
+    {
+     "label": "Reads, writes, deletes",
+     "href": "courses/01-where-am-i.html"
+    }
+   ]
+  },
+  {
+   "label": "Pipes and\nfilters",
+   "href": "courses/02-pipes-and-filters.html",
+   "color": "#FBBF24",
+   "concepts": [
+    {
+     "label": "stdin, stdout, the pipe",
+     "href": "courses/02-pipes-and-filters.html"
+    },
+    {
+     "label": "cut, grep, sort, uniq",
+     "href": "courses/02-pipes-and-filters.html"
+    },
+    {
+     "label": "Headers, CRLF, traps",
+     "href": "courses/02-pipes-and-filters.html"
+    }
+   ]
+  },
+  {
+   "label": "The\nenvironment",
+   "href": "courses/03-the-environment.html",
+   "color": "#FBBF24",
+   "concepts": [
+    {
+     "label": "Variables and export",
+     "href": "courses/03-the-environment.html"
+    },
+    {
+     "label": "PATH: finding a command",
+     "href": "courses/03-the-environment.html"
+    },
+    {
+     "label": "Quoting and locale",
+     "href": "courses/03-the-environment.html"
+    }
+   ]
+  },
+  {
+   "label": "Scripts and\nschedules",
+   "href": "courses/04-scripts-and-schedules.html",
+   "color": "#FB923C",
+   "concepts": [
+    {
+     "label": "A first script",
+     "href": "courses/04-scripts-and-schedules.html"
+    },
+    {
+     "label": "Exit status, set -eu",
+     "href": "courses/04-scripts-and-schedules.html"
+    },
+    {
+     "label": "cron's five fields",
+     "href": "courses/04-scripts-and-schedules.html"
+    }
+   ]
+  },
+  {
+   "label": "The commands\nothers assume",
+   "href": "courses/05-the-commands-other-courses-assume.html",
+   "color": "#FB923C",
+   "concepts": [
+    {
+     "label": "man, --help, less",
+     "href": "courses/05-the-commands-other-courses-assume.html"
+    },
+    {
+     "label": "cp, mv, rm, find",
+     "href": "courses/05-the-commands-other-courses-assume.html"
+    },
+    {
+     "label": "curl, venv, git clone",
+     "href": "courses/05-the-commands-other-courses-assume.html"
+    }
+   ]
+  },
+  {
+   "label": "The pipe\nbench",
+   "href": "courses/06-the-pipe-bench.html",
+   "color": "#F87171",
+   "concepts": [
+    {
+     "label": "Five rungs to the audit",
+     "href": "courses/06-the-pipe-bench.html"
+    },
+    {
+     "label": "rm -rf on a copy",
+     "href": "courses/06-the-pipe-bench.html"
+    },
+    {
+     "label": "uniq needs sorted keys",
+     "href": "courses/06-the-pipe-bench.html"
+    }
+   ]
+  }
+ ]
+};
+</script>
+<script src="assets/mindmap.js?v=1"></script>
+<script src="assets/app.js?v=1"></script>
+</body>
+</html>

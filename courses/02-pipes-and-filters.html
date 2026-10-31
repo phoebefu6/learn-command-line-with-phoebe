@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 2 of 6. Pipes and filters for data people: one program's output becomes the next one's input. head, tail, wc, cut, grep, sort, uniq -c and tr on a real order export, the header that gets counted, payment rows that look like orders, and the invisible carriage return that makes a match return 0.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Pipes and filters - learn command line with phoebe">
+<meta property="og:description" content="Session 2 of 6. Chain small programs into a question: how many orders did each customer place? Sort before uniq, skip the header, strip the carriage return.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-command-line-with-phoebe/courses/02-pipes-and-filters.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-command-line-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pipes and filters - learn command line with phoebe">
+<meta name="twitter:description" content="Session 2 of 6. head, tail, cut, grep, sort, uniq -c and tr, chained with pipes on a real order export, and the three traps that bend the count.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-command-line-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 2 · Pipes and filters - learn command line with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-command-line-with-phoebe</a> / Session 2 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Command Line with Phoebe · Session 2 of 6</div>
+    <h1>Pipes and <span class="accent">filters</span>.</h1>
+    <p class="sub">Last session Maren found the orders file and counted its lines. Tonight the file answers a question: how many orders did each customer place, and who is top? No single command knows. A chain of small ones does, each passing its output to the next through a pipe. Along the way we meet the three things that quietly bend the count: the header line, rows that are payments rather than orders, and a character you cannot see at the end of every line.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Core</span>
+      <span class="chip audience">Analysts who count things in spreadsheets</span>
+      <span class="chip audience">Anyone handed a CSV too big to open</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · The pipe, the filters, counting per key</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: four rungs and a CRLF check</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Ferncastle, Maren and Joss are constructed; the order rows are real, derived and masked from the Brazilian E-Commerce Public Dataset by Olist (CC BY-NC-SA 4.0). Maren's manager wants one number by the end of the day: the customer with the most orders. In a spreadsheet she would build a pivot table. On the command line she builds a sentence instead, one small program at a time, and checks the number at every step. The same question is answered with a pivot in the sibling course, <a href="https://phoebefu6.github.io/learn-excel-sheets-with-phoebe/">the same count, in a spreadsheet</a>, and both arrive at the same audited answer in the end.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = type it yourself, in the sandbox</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A picture of what a pipe actually carries, so you can predict what each stage keeps and drops. Seven filters you will use every week: head, tail, wc, cut, grep, sort and uniq, plus tr for cleaning. The one rule that makes per-key counts right: sort before uniq. And three checks before you trust a count: is the header in it, is one row really one thing, and does the file end its lines the way your pattern expects?</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers stdin, stdout and the pipe</span>
+      <h2>One program's output becomes the next one's input</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Every program you met in session 1 reads from one stream and writes to another. The output stream is called standard output (stdout) and normally lands on your screen. The input stream is standard input (stdin). The pipe character <code>|</code> joins them: the shell starts both programs and connects the left one's stdout to the right one's stdin, so lines flow through without ever being saved to a file. A filter is simply a program that reads lines on stdin, keeps or changes some, and writes the rest to stdout.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 316" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three hand-drawn boxes joined by pipe arrows, left to right. Stage 1, cat data/orders.csv, passes every line on unchanged: 1,566 lines out, drawn as a tall hatched block. Stage 2, grep 8683, highlighted in green, keeps a line only if it contains 8683 anywhere: 10 lines out, drawn as a thin strip with a small funnel. Stage 3, wc -l, counts the newlines that reach it and prints 10. A note says the exit status of the whole line is wc's, the last command, unless pipefail is set.">
+        <defs>
+          <filter id="c2aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="17" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="c2aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00647D" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="c2aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#10232A" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .c2aH { font: 800 12px Inter, sans-serif; fill: #10232A; }
+          .c2aL { font: 600 12px Inter, sans-serif; fill: #10232A; }
+          .c2aS { font: 400 11px Inter, sans-serif; fill: #4B5F66; }
+          .c2aB { font: 800 11px Inter, sans-serif; fill: #0B4D2C; }
+          .c2aV { font: 800 16px Inter, sans-serif; fill: #003E4E; }
+          .c2aA { font: 700 11px Inter, sans-serif; fill: #00647D; }
+          .c2aM { font: 600 11px "SF Mono", ui-monospace, Menlo, monospace; fill: #10232A; }
+          .c2aN { font: 400 12px Inter, sans-serif; fill: #4B5F66; }
+        </style>
+
+        <text class="c2aH" x="30" y="26">cat data/orders.csv | grep 8683 | wc -l : WHAT EACH STAGE KEEPS</text>
+
+        <g filter="url(#c2aSk)" fill="none" stroke="#10232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="220" height="130" rx="10" transform="rotate(-0.5 140 109)" fill="#FFFFFF"/>
+          <rect x="330" y="44" width="220" height="130" rx="10" transform="rotate(0.4 440 109)" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <rect x="630" y="44" width="220" height="130" rx="10" transform="rotate(-0.4 740 109)" fill="#E6F3F6"/>
+          <path d="M254 109 L324 109" marker-end="url(#c2aAr)"/>
+          <path d="M554 109 L624 109" marker-end="url(#c2aAr)"/>
+          <rect x="70" y="190" width="140" height="44" rx="3" transform="rotate(-1.5 140 212)" fill="url(#c2aHc)"/>
+          <rect x="400" y="206" width="70" height="12" rx="2" transform="rotate(1 435 212)" fill="url(#c2aHc)"/>
+          <path d="M486 198 L516 198 L506 210 L506 224 L496 224 L496 210 Z"/>
+        </g>
+
+        <text class="c2aA" x="140" y="66" text-anchor="middle">STAGE 1 · cat</text>
+        <text class="c2aM" x="140" y="90" text-anchor="middle">cat data/orders.csv</text>
+        <text class="c2aS" x="140" y="112" text-anchor="middle">passes every line on</text>
+        <text class="c2aS" x="140" y="128" text-anchor="middle">to stdout, unchanged</text>
+        <text class="c2aV" x="140" y="160" text-anchor="middle">1,566 lines out</text>
+
+        <text class="c2aA" x="440" y="66" text-anchor="middle">STAGE 2 · grep</text>
+        <text class="c2aM" x="440" y="90" text-anchor="middle">grep 8683</text>
+        <text class="c2aS" x="440" y="112" text-anchor="middle">keeps a line only if it</text>
+        <text class="c2aS" x="440" y="128" text-anchor="middle">contains 8683 anywhere</text>
+        <text class="c2aV" x="440" y="160" text-anchor="middle">10 lines out</text>
+
+        <text class="c2aA" x="740" y="66" text-anchor="middle">STAGE 3 · wc</text>
+        <text class="c2aM" x="740" y="90" text-anchor="middle">wc -l</text>
+        <text class="c2aS" x="740" y="112" text-anchor="middle">counts the newlines</text>
+        <text class="c2aS" x="740" y="128" text-anchor="middle">in what reaches it</text>
+        <text class="c2aV" x="740" y="160" text-anchor="middle">prints 10</text>
+
+        <text class="c2aL" x="289" y="100" text-anchor="middle">|</text>
+        <text class="c2aL" x="589" y="100" text-anchor="middle">|</text>
+
+        <text class="c2aS" x="140" y="254" text-anchor="middle">the whole file, header included</text>
+        <text class="c2aS" x="440" y="254" text-anchor="middle">the header and the rest are dropped</text>
+        <text class="c2aB" x="740" y="216" text-anchor="middle">one number, nothing else</text>
+
+        <text class="c2aN" x="30" y="282">Exit status of the whole line is wc's, the last command, unless pipefail is set (bash man page).</text>
+        <text class="c2aN" x="30" y="302">Rows: Brazilian E-Commerce Public Dataset by Olist, CC BY-NC-SA 4.0. Counts printed by the sandbox.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a pipe carries lines, not files; each stage sees only what the stage before it kept</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>stdin, stdout, and what <code>|</code> really does<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Read <code>cat data/orders.csv | grep 8683 | wc -l</code> as three programs started at once. <code>cat</code> opens the file and writes every line to its stdout. The first pipe hands those lines to <code>grep</code> on its stdin; grep writes only the lines containing <code>8683</code>. The second pipe hands those to <code>wc -l</code>, which counts them. Only the last program's output reaches your screen.</p>
+        <p>That is the whole design: small programs that each do one job, joined by a character. You build a pipeline left to right and run it after every new stage, so you always know which stage changed the number. In the sandbox this line prints <code>10</code>. Hold that number loosely; Part 3 shows why it is right by accident.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>A pipeline that "succeeded" can still have failed<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Every program ends with an exit status, 0 for success. The bash manual is specific about pipelines: the return status of a pipeline is the exit status of the last command, unless the <code>pipefail</code> option is enabled. So if <code>cat</code> cannot find its file, it prints an error, sends nothing down the pipe, and <code>wc -l</code> happily counts zero lines and exits 0. The pipeline as a whole reports success.</p>
+        <p>At the prompt you see the error message, so it is easy to catch. Inside a script that runs unattended, nobody sees it. Session 4 turns on <code>set -o pipefail</code> for exactly that reason. For tonight: when a count looks surprisingly small, scroll up and read what the earlier stages said.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>"Zero rows matched, so nobody bought it."</strong> A familiar pattern: a filter pipeline returns 0, the 0 goes into a status update, and later someone notices the input path had a typo. The first program complained and the last one counted the silence. Before you report a zero from a pipeline, run its first stage alone and look at a few lines with <code>head</code>.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers head, tail, wc, cut, grep and tr</span>
+      <h2>The filters, one job each</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Six programs cover most of what you will ask of a CSV before reaching for a heavier tool. <code>head</code> and <code>tail</code> keep the top or the bottom. <code>wc -l</code> counts lines. <code>cut</code> keeps chosen columns. <code>grep</code> keeps lines that match a pattern. <code>tr</code> translates or deletes characters. Each reads stdin when you give it no file, which is what makes them chain.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="On the left, row 10001 of orders.csv cut at every comma into nine numbered fields, each beside its header name: -f1 order_id 10001, -f2 customer_id 2307 highlighted in green, -f3 purchase_date 2017-06-01, -f4 estimated_date 2017-06-26, -f5 delivered_date 13/06/2017, -f6 payment_seq 1, -f7 payment_type credit_card, -f8 payment_value 120.87, -f9 order_value 102.90. On the right, four cards: cut -d, -f2 returns 2307; cut -d, -f8,9 returns 120.87,102.90 with the comma kept; cut -f2 with no delimiter uses TAB, finds none, and returns the whole line; a red card warns that cut has no CSV mode, so a quoted comma splits a field in two.">
+        <defs>
+          <filter id="c2bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="31" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="c2bHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00647D" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="c2bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#10232A" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .c2bH { font: 800 12px Inter, sans-serif; fill: #10232A; }
+          .c2bS { font: 400 11px Inter, sans-serif; fill: #4B5F66; }
+          .c2bB { font: 800 11px Inter, sans-serif; fill: #0B4D2C; }
+          .c2bA { font: 700 11px Inter, sans-serif; fill: #00647D; }
+          .c2bR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .c2bM { font: 600 11px "SF Mono", ui-monospace, Menlo, monospace; fill: #10232A; }
+          .c2bV { font: 700 12px "SF Mono", ui-monospace, Menlo, monospace; fill: #003E4E; }
+          .c2bN { font: 400 12px Inter, sans-serif; fill: #4B5F66; }
+        </style>
+
+        <text class="c2bH" x="30" y="26">ROW 10001 OF orders.csv, CUT AT EVERY COMMA</text>
+
+        <g filter="url(#c2bSk)" fill="none" stroke="#10232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="40" width="470" height="278" rx="10" transform="rotate(-0.3 265 179)" fill="#FFFFFF"/>
+          <rect x="300" y="50" width="90" height="12" rx="2" fill="url(#c2bHc)" stroke="none"/>
+          <rect x="40" y="99" width="450" height="22" rx="5" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <rect x="46" y="77" width="48" height="20" rx="5" transform="rotate(-2 70 87)" fill="#E6F3F6"/>
+          <rect x="46" y="101" width="48" height="20" rx="5" transform="rotate(1.5 70 111)" fill="#FFFFFF"/>
+          <rect x="46" y="125" width="48" height="20" rx="5" transform="rotate(-1.5 70 135)" fill="#E6F3F6"/>
+          <rect x="46" y="149" width="48" height="20" rx="5" transform="rotate(2 70 159)" fill="#E6F3F6"/>
+          <rect x="46" y="173" width="48" height="20" rx="5" transform="rotate(-1 70 183)" fill="#E6F3F6"/>
+          <rect x="46" y="197" width="48" height="20" rx="5" transform="rotate(1.5 70 207)" fill="#E6F3F6"/>
+          <rect x="46" y="221" width="48" height="20" rx="5" transform="rotate(-2 70 231)" fill="#E6F3F6"/>
+          <rect x="46" y="245" width="48" height="20" rx="5" transform="rotate(1 70 255)" fill="#E6F3F6"/>
+          <rect x="46" y="269" width="48" height="20" rx="5" transform="rotate(-1.5 70 279)" fill="#E6F3F6"/>
+          <path d="M494 110 L526 80" marker-end="url(#c2bAr)"/>
+          <rect x="530" y="40" width="320" height="62" rx="10" transform="rotate(0.4 690 71)" fill="#FFFFFF"/>
+          <rect x="530" y="114" width="320" height="62" rx="10" transform="rotate(-0.4 690 145)" fill="#FFFFFF"/>
+          <rect x="530" y="188" width="320" height="62" rx="10" transform="rotate(0.3 690 219)" fill="#E6F3F6"/>
+          <rect x="530" y="262" width="320" height="62" rx="10" transform="rotate(-0.3 690 293)" fill="#FEF2F2" stroke="#FCA5A5"/>
+        </g>
+
+        <text class="c2bA" x="50" y="64">FIELD</text>
+        <text class="c2bA" x="120" y="64">HEADER (LINE 1)</text>
+        <text class="c2bA" x="398" y="60">ROW (LINE 2)</text>
+
+        <text class="c2bM" x="70" y="91" text-anchor="middle">-f1</text>
+        <text class="c2bM" x="120" y="91">order_id</text>
+        <text class="c2bV" x="310" y="91">10001</text>
+        <text class="c2bM" x="70" y="115" text-anchor="middle">-f2</text>
+        <text class="c2bM" x="120" y="115">customer_id</text>
+        <text class="c2bV" x="310" y="115">2307</text>
+        <text class="c2bB" x="400" y="115">the key</text>
+        <text class="c2bM" x="70" y="139" text-anchor="middle">-f3</text>
+        <text class="c2bM" x="120" y="139">purchase_date</text>
+        <text class="c2bV" x="310" y="139">2017-06-01</text>
+        <text class="c2bM" x="70" y="163" text-anchor="middle">-f4</text>
+        <text class="c2bM" x="120" y="163">estimated_date</text>
+        <text class="c2bV" x="310" y="163">2017-06-26</text>
+        <text class="c2bM" x="70" y="187" text-anchor="middle">-f5</text>
+        <text class="c2bM" x="120" y="187">delivered_date</text>
+        <text class="c2bV" x="310" y="187">13/06/2017</text>
+        <text class="c2bM" x="70" y="211" text-anchor="middle">-f6</text>
+        <text class="c2bM" x="120" y="211">payment_seq</text>
+        <text class="c2bV" x="310" y="211">1</text>
+        <text class="c2bM" x="70" y="235" text-anchor="middle">-f7</text>
+        <text class="c2bM" x="120" y="235">payment_type</text>
+        <text class="c2bV" x="310" y="235">credit_card</text>
+        <text class="c2bM" x="70" y="259" text-anchor="middle">-f8</text>
+        <text class="c2bM" x="120" y="259">payment_value</text>
+        <text class="c2bV" x="310" y="259">120.87</text>
+        <text class="c2bM" x="70" y="283" text-anchor="middle">-f9</text>
+        <text class="c2bM" x="120" y="283">order_value</text>
+        <text class="c2bV" x="310" y="283">102.90</text>
+        <text class="c2bS" x="50" y="308">fields count from 1; -d, says the separator is a comma</text>
+
+        <text class="c2bM" x="546" y="64">cut -d, -f2</text>
+        <text class="c2bS" x="546" y="86">returns 2307: one column, the customer</text>
+        <text class="c2bM" x="546" y="138">cut -d, -f8,9</text>
+        <text class="c2bS" x="546" y="160">returns 120.87,102.90 with the comma kept</text>
+        <text class="c2bM" x="546" y="212">cut -f2   (no -d)</text>
+        <text class="c2bS" x="546" y="234">default is TAB; none here, so the whole line</text>
+        <text class="c2bR" x="546" y="286">NO CSV MODE</text>
+        <text class="c2bS" x="546" y="308">a quoted "Lisbon, PT" splits into two fields</text>
+
+        <text class="c2bN" x="30" y="352">Row 10001 of Ferncastle's orders.csv: Brazilian E-Commerce Public Dataset by Olist, CC BY-NC-SA 4.0.</text>
+        <text class="c2bN" x="30" y="370">No field in these files holds a comma, so cut -d, is safe here; a real CSV may not be.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - cut counts separators, not meaning: field 2 is whatever sits between the first and second comma</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>head, tail, wc: the edges and the size<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>head</code> prints the first 10 lines by default; <code>head -3</code> prints three. <code>tail</code> prints the last ones. The form you will use most is <code>tail -n +2</code>: GNU's manual describes <code>-n +num</code> as printing starting with line num, so <code>+2</code> means "everything from line 2 on". On a CSV that is every row without the header, which is the cheapest way to stop the header being counted as data.</p>
+        <p><code>wc -l</code> counts newline characters, not "rows". GNU's manual is precise: a final line with no newline at the end is not counted. Most exports end with a newline and the count is rows plus one header. A file that does not end with one reads one short, and that is worth knowing before you reconcile against a database.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>cut: columns by position<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>cut -d, -f2</code> keeps the second comma-separated field of every line. Fields are numbered from 1. <code>-f1,2</code> keeps two fields and prints them joined by the same separator; <code>-f8,9</code> on row 10001 gives <code>120.87,102.90</code>. Without <code>-d</code>, GNU cut splits on TAB, and a line with no TAB in it is printed whole, unless you add <code>-s</code>, which drops such lines. That is why <code>cut -f2</code> on a CSV seems to "do nothing": it found no tabs.</p>
+        <p>The one big caution: GNU cut has no CSV mode. It splits at every comma, including one inside a quoted field such as <code>"Lisbon, PT"</code>. Ferncastle's files were checked, every orders line has 9 fields and none is quoted, so cut is safe on them. A CRM export with addresses in it is not; hand that to a CSV-aware tool such as the ones in <a href="https://phoebefu6.github.io/learn-python-with-phoebe/">Learn Python</a> or <a href="https://phoebefu6.github.io/learn-sql-with-phoebe/">Learn SQL</a>.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>grep -i, -v, -c and tr -d<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>grep pattern</code> keeps lines that match. Three options change what it keeps or prints, all defined in the POSIX grep page: <code>-i</code> matches without regard to case, <code>-v</code> keeps the lines that do NOT match, and <code>-c</code> prints only a count of the selected lines. In the sandbox, <code>grep -c credit_card data/orders.csv</code> prints <code>1205</code> and <code>grep -i CREDIT_CARD data/orders.csv | wc -l</code> prints the same 1205; <code>grep -v credit_card data/orders.csv | wc -l</code> prints <code>361</code>, and that 361 includes the header line.</p>
+        <p>Patterns are regular expressions. Two anchors carry most of tonight: <code>^</code> means "start of line" and <code>$</code> means "end of line", so <code>grep -c '^8683$'</code> counts lines that are exactly 8683. Quote patterns in single quotes so the shell leaves the <code>$</code> alone. <code>tr -d</code> deletes every character in a set: <code>tr -d ' '</code> removes spaces and <code>tr -d '\r'</code> removes carriage returns. tr reads only stdin, so you feed it a file with <code>&lt;</code>.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The address column that moved every field after it.</strong> A familiar pattern: <code>cut -d, -f5</code> works on the first few hundred rows of a customer export and then starts returning postcodes where amounts should be. Somewhere a customer typed a comma into their address, the export quoted it, and cut counted it anyway. If <code>head</code> shows any double quote in the file, check the field count before trusting cut.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers sort, uniq -c, the header and the traps</span>
+      <h2>Counting per key: sort, then uniq -c</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">"How many per customer" is a group-and-count, the pivot table of the command line. The recipe is four stages: cut the key column out, <code>sort</code> it so equal keys sit together, <code>uniq -c</code> to collapse each run of equal lines into one line with a count, then <code>sort -rn</code> to put the biggest counts first. Skip the first sort and the counts are wrong without any error.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two hand-drawn rows using six constructed customer IDs. Top row, without sort: the stream 8683, 2307, 8683, 8163, 8683, 2307 goes straight into uniq -c, which prints six lines each with a count of 1, outlined in red: nothing merged, because uniq compares a line only with the one just before it. On the real file, rung 4 without the sort prints 1486 lines. Bottom row, sort first: the same stream goes through sort, becoming 2307, 2307, 8163, 8683, 8683, 8683, then uniq -c prints three lines, 2 2307, 1 8163, 3 8683, highlighted in green. On the real file with the sort, 1392 lines.">
+        <defs>
+          <filter id="c2cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="53" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="c2cHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00647D" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="c2cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#10232A" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .c2cH { font: 800 12px Inter, sans-serif; fill: #10232A; }
+          .c2cS { font: 400 11px Inter, sans-serif; fill: #4B5F66; }
+          .c2cB { font: 800 11px Inter, sans-serif; fill: #0B4D2C; }
+          .c2cA { font: 700 11px Inter, sans-serif; fill: #00647D; }
+          .c2cR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .c2cV { font: 800 16px Inter, sans-serif; fill: #003E4E; }
+          .c2cM { font: 600 11px "SF Mono", ui-monospace, Menlo, monospace; fill: #10232A; }
+          .c2cN { font: 400 12px Inter, sans-serif; fill: #4B5F66; }
+        </style>
+
+        <text class="c2cH" x="30" y="26">WITHOUT SORT: uniq -c NEVER SEES TWO EQUAL LINES SIDE BY SIDE</text>
+        <text class="c2cH" x="30" y="200">SORT FIRST: EQUAL KEYS ARRIVE TOGETHER, SO uniq -c CAN MERGE THEM</text>
+
+        <g filter="url(#c2cSk)" fill="none" stroke="#10232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="42" width="70" height="16" rx="3" fill="url(#c2cHc)"/>
+          <rect x="40" y="62" width="70" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="40" y="82" width="70" height="16" rx="3" fill="url(#c2cHc)"/>
+          <rect x="40" y="102" width="70" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="40" y="122" width="70" height="16" rx="3" fill="url(#c2cHc)"/>
+          <rect x="40" y="142" width="70" height="16" rx="3" fill="#FFFFFF"/>
+          <path d="M118 100 L190 100" marker-end="url(#c2cAr)"/>
+          <rect x="200" y="76" width="110" height="48" rx="8" transform="rotate(-1.5 255 100)" fill="#E6F3F6"/>
+          <path d="M316 100 L390 100" marker-end="url(#c2cAr)"/>
+          <rect x="400" y="42" width="90" height="16" rx="3" fill="#FEF2F2" stroke="#FCA5A5"/>
+          <rect x="400" y="62" width="90" height="16" rx="3" fill="#FEF2F2" stroke="#FCA5A5"/>
+          <rect x="400" y="82" width="90" height="16" rx="3" fill="#FEF2F2" stroke="#FCA5A5"/>
+          <rect x="400" y="102" width="90" height="16" rx="3" fill="#FEF2F2" stroke="#FCA5A5"/>
+          <rect x="400" y="122" width="90" height="16" rx="3" fill="#FEF2F2" stroke="#FCA5A5"/>
+          <rect x="400" y="142" width="90" height="16" rx="3" fill="#FEF2F2" stroke="#FCA5A5"/>
+
+          <rect x="40" y="216" width="70" height="16" rx="3" fill="url(#c2cHc)"/>
+          <rect x="40" y="236" width="70" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="40" y="256" width="70" height="16" rx="3" fill="url(#c2cHc)"/>
+          <rect x="40" y="276" width="70" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="40" y="296" width="70" height="16" rx="3" fill="url(#c2cHc)"/>
+          <rect x="40" y="316" width="70" height="16" rx="3" fill="#FFFFFF"/>
+          <path d="M118 274 L148 274" marker-end="url(#c2cAr)"/>
+          <rect x="156" y="252" width="70" height="44" rx="8" transform="rotate(1.5 191 274)" fill="#E6F3F6"/>
+          <path d="M232 274 L262 274" marker-end="url(#c2cAr)"/>
+          <rect x="270" y="216" width="70" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="270" y="236" width="70" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="270" y="256" width="70" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="270" y="276" width="70" height="16" rx="3" fill="url(#c2cHc)"/>
+          <rect x="270" y="296" width="70" height="16" rx="3" fill="url(#c2cHc)"/>
+          <rect x="270" y="316" width="70" height="16" rx="3" fill="url(#c2cHc)"/>
+          <path d="M348 274 L378 274" marker-end="url(#c2cAr)"/>
+          <rect x="386" y="252" width="100" height="44" rx="8" transform="rotate(-1.5 436 274)" fill="#E6F3F6"/>
+          <path d="M492 274 L522 274" marker-end="url(#c2cAr)"/>
+          <rect x="530" y="244" width="100" height="16" rx="3" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <rect x="530" y="266" width="100" height="16" rx="3" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <rect x="530" y="288" width="100" height="16" rx="3" fill="#E2F7E9" stroke="#3DDB7C"/>
+        </g>
+
+        <text class="c2cM" x="75" y="54" text-anchor="middle">8683</text>
+        <text class="c2cM" x="75" y="74" text-anchor="middle">2307</text>
+        <text class="c2cM" x="75" y="94" text-anchor="middle">8683</text>
+        <text class="c2cM" x="75" y="114" text-anchor="middle">8163</text>
+        <text class="c2cM" x="75" y="134" text-anchor="middle">8683</text>
+        <text class="c2cM" x="75" y="154" text-anchor="middle">2307</text>
+        <text class="c2cS" x="40" y="176">six constructed lines</text>
+        <text class="c2cM" x="255" y="104" text-anchor="middle">uniq -c</text>
+        <text class="c2cM" x="445" y="54" text-anchor="middle">1 8683</text>
+        <text class="c2cM" x="445" y="74" text-anchor="middle">1 2307</text>
+        <text class="c2cM" x="445" y="94" text-anchor="middle">1 8683</text>
+        <text class="c2cM" x="445" y="114" text-anchor="middle">1 8163</text>
+        <text class="c2cM" x="445" y="134" text-anchor="middle">1 8683</text>
+        <text class="c2cM" x="445" y="154" text-anchor="middle">1 2307</text>
+        <text class="c2cR" x="560" y="60">NOTHING MERGED</text>
+        <text class="c2cS" x="560" y="80">uniq compares each line only with the</text>
+        <text class="c2cS" x="560" y="96">line just before it (GNU and POSIX uniq)</text>
+        <text class="c2cS" x="560" y="124">real file, rung 4 with the sort removed:</text>
+        <text class="c2cV" x="560" y="148">1486 lines out</text>
+
+        <text class="c2cM" x="75" y="228" text-anchor="middle">8683</text>
+        <text class="c2cM" x="75" y="248" text-anchor="middle">2307</text>
+        <text class="c2cM" x="75" y="268" text-anchor="middle">8683</text>
+        <text class="c2cM" x="75" y="288" text-anchor="middle">8163</text>
+        <text class="c2cM" x="75" y="308" text-anchor="middle">8683</text>
+        <text class="c2cM" x="75" y="328" text-anchor="middle">2307</text>
+        <text class="c2cM" x="191" y="278" text-anchor="middle">sort</text>
+        <text class="c2cM" x="305" y="228" text-anchor="middle">2307</text>
+        <text class="c2cM" x="305" y="248" text-anchor="middle">2307</text>
+        <text class="c2cM" x="305" y="268" text-anchor="middle">8163</text>
+        <text class="c2cM" x="305" y="288" text-anchor="middle">8683</text>
+        <text class="c2cM" x="305" y="308" text-anchor="middle">8683</text>
+        <text class="c2cM" x="305" y="328" text-anchor="middle">8683</text>
+        <text class="c2cM" x="436" y="278" text-anchor="middle">uniq -c</text>
+        <text class="c2cM" x="580" y="256" text-anchor="middle">2 2307</text>
+        <text class="c2cM" x="580" y="278" text-anchor="middle">1 8163</text>
+        <text class="c2cM" x="580" y="300" text-anchor="middle">3 8683</text>
+        <text class="c2cB" x="656" y="244">REPEATS NOW ADJACENT</text>
+        <text class="c2cS" x="656" y="264">3 lines, every count right</text>
+        <text class="c2cS" x="656" y="292">real file, rung 4:</text>
+        <text class="c2cV" x="656" y="316">1392 lines out</text>
+
+        <text class="c2cN" x="30" y="364">Sandbox counts on Olist rows (CC BY-NC-SA 4.0); 1392 still exceeds 1,370 customers: trap T1, below.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - uniq has a memory of exactly one line; sort is what puts equal keys next to each other so that one line is enough</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Why uniq needs sort, and the sort options you need<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Both the GNU manual and the POSIX specification say it plainly: uniq detects repeated lines only when they are adjacent. It does not remember what it saw ten lines ago, so the fix is to sort first, or to use <code>sort -u</code> when you only want the distinct values. <code>uniq -c</code> puts the count in front of each surviving line.</p>
+        <p>Five sort options do most of the work, all from GNU's sort page: <code>-n</code> compares as numbers, so 10 comes after 9; <code>-r</code> reverses; <code>-t,</code> sets the field separator; <code>-k2</code> sorts on field 2 (fields count from 1, as in cut); <code>-u</code> keeps one of each equal line. After <code>uniq -c</code>, <code>sort -rn</code> puts the biggest count on top. One more line from GNU's manual: sort follows your locale's collation, and the manual advises <code>LC_ALL=C</code> for a byte-by-byte, reproducible order. The sandbox always compares bytes, as <code>LC_ALL=C</code> does; a real terminal in another locale may order mixed-case keys differently.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Three traps in the export: the header, padded IDs, payment rows<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>The header gets counted.</strong> <code>cut -d, -f7 data/orders.csv | sort | uniq -c</code> prints a line <code>1 payment_type</code>: the column name, counted as if it were a payment method. On the customer column it adds a "customer" called <code>customer_id</code>. <code>tail -n +2</code> at the front of the pipeline removes it: 1,566 lines become 1,565.</p>
+        <p><strong>T1, the same customer written two ways.</strong> 94 of the 1,565 data rows carry a customer_id that is zero-padded (<code>03082</code>) or has a trailing space (<code>7060 </code>). To sort and uniq, <code>8683</code> and <code>8683 </code> are different lines. That is why rung 4 still prints 1392 customer lines when the audited file has 1,370 customers.</p>
+        <p><strong>T4, one row per payment, not per order.</strong> An order paid in two instalments has two rows with the same order_id: 1,565 rows hold 1,508 distinct orders, and 57 order_id values repeat. Counting rows per customer therefore counts payments. Customer 8163 ranks second with 7 rows at rung 4, yet has fewer orders than that. Cleaning the key and counting one line per order is rung 5, built in session 6.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The character you cannot see: CRLF line endings<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Files from Windows tools often end every line with two characters, a carriage return and a newline (CR LF), instead of a newline alone. You cannot see the carriage return, and most tools print the file identically. Patterns anchored at the end of the line notice it. Ferncastle's constructed fixture <code>fixtures/orders-crlf.csv</code> is orders.csv with every ending rewritten to CR LF: still 1,566 lines.</p>
+        <p><code>grep -c '102.90$' data/orders.csv</code> finds 2 lines. The same command on the CRLF copy finds 0, because each line now ends with a carriage return, so <code>$</code> never sits right after the 0. <code>tr -d '\r' &lt; fixtures/orders-crlf.csv | grep -c '102.90$'</code> deletes the carriage returns first and finds 2 again. When a match that should work returns nothing on a file from someone else, suspect line endings before you suspect the data.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The top customer who was really a frequent instalment payer.</strong> A familiar pattern: a "top customers" list built by counting rows goes into a loyalty campaign, and the second name on it turns out to split every purchase into several payments. Before counting per key, ask what one row is. If it is a payment, a line item or an event, collapse to one line per order first.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Four rungs toward the top customer, then a CRLF check</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Each rung adds one stage to the pipeline and changes the number for a reason you can name. Type every step into the sandbox below. It is a simulator running in this page: nothing on your computer is read or written, and every command here only reads. The rows are derived from the Brazilian E-Commerce Public Dataset by Olist (CC BY-NC-SA 4.0). The audited answer, customer 8683 with 10 orders, is the target; tonight gets close, and rung 5 in session 6 reaches it. The suggestion buttons hold single commands; type each pipeline yourself from the steps, one stage at a time.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 366" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five hand-drawn rows of command chips joined by a pipe line, the pipeline growing one stage at a time; the new stage in each row is green. Rung 1: cat data/orders.csv, grep 8683, wc -l, prints 10, lines that contain 8683 somewhere. Rung 2: cut -d, -f2 data/orders.csv, grep -c ^8683$, prints 9, rows where field 2 is exactly 8683. Rung 3: cut -d, -f2, sort, uniq -c, sort -rn, head -5, top line 9 8683, 1,566 lines counted with the header. Rung 4: tail -n +2 added in front, 1,565 lines counted, same top five. CRLF row: tr -d carriage return from the CRLF copy, grep -c 102.90$, prints 2, against 0 before the tr.">
+        <defs>
+          <filter id="c2dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="61" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="c2dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00647D" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="c2dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#10232A" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .c2dH { font: 800 12px Inter, sans-serif; fill: #10232A; }
+          .c2dS { font: 400 11px Inter, sans-serif; fill: #4B5F66; }
+          .c2dA { font: 700 11px Inter, sans-serif; fill: #00647D; }
+          .c2dV { font: 800 16px Inter, sans-serif; fill: #003E4E; }
+          .c2dM { font: 600 11px "SF Mono", ui-monospace, Menlo, monospace; fill: #10232A; }
+          .c2dN { font: 400 12px Inter, sans-serif; fill: #4B5F66; }
+        </style>
+
+        <text class="c2dH" x="30" y="26">THE PIPELINE GROWS ONE STAGE AT A TIME; RUN IT AFTER EVERY NEW STAGE</text>
+
+        <g filter="url(#c2dSk)" fill="none" stroke="#10232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="22" y="44" width="34" height="14" rx="2" fill="url(#c2dHc)" stroke="none"/>
+          <path d="M252 70 L260 70 M346 70 L354 70" stroke="#C2D1D5"/>
+          <rect x="100" y="57" width="150" height="26" rx="6" transform="rotate(-1 175 70)" fill="#FFFFFF"/>
+          <rect x="262" y="57" width="82" height="26" rx="6" transform="rotate(1.5 303 70)" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <rect x="356" y="57" width="56" height="26" rx="6" transform="rotate(-1.5 384 70)" fill="#FFFFFF"/>
+          <path d="M424 70 L630 70" stroke="#C2D1D5" marker-end="url(#c2dAr)"/>
+
+          <path d="M308 128 L316 128" stroke="#C2D1D5"/>
+          <rect x="100" y="115" width="206" height="26" rx="6" transform="rotate(0.8 203 128)" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <rect x="318" y="115" width="128" height="26" rx="6" transform="rotate(-1.2 382 128)" fill="#FFFFFF"/>
+          <path d="M458 128 L630 128" stroke="#C2D1D5" marker-end="url(#c2dAr)"/>
+
+          <path d="M196 186 L204 186 M254 186 L262 186 M332 186 L340 186 M416 186 L424 186" stroke="#C2D1D5"/>
+          <rect x="100" y="173" width="94" height="26" rx="6" transform="rotate(-1 147 186)" fill="#FFFFFF"/>
+          <rect x="206" y="173" width="46" height="26" rx="6" transform="rotate(2 229 186)" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <rect x="264" y="173" width="66" height="26" rx="6" transform="rotate(-1.5 297 186)" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <rect x="342" y="173" width="72" height="26" rx="6" transform="rotate(1 378 186)" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <rect x="426" y="173" width="64" height="26" rx="6" transform="rotate(-1 458 186)" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <path d="M502 186 L630 186" stroke="#C2D1D5" marker-end="url(#c2dAr)"/>
+
+          <path d="M188 244 L196 244 M294 244 L302 244 M352 244 L360 244 M430 244 L438 244 M514 244 L522 244" stroke="#C2D1D5"/>
+          <rect x="100" y="231" width="86" height="26" rx="6" transform="rotate(1.5 143 244)" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <rect x="198" y="231" width="94" height="26" rx="6" transform="rotate(-1 245 244)" fill="#FFFFFF"/>
+          <rect x="304" y="231" width="46" height="26" rx="6" transform="rotate(1.5 327 244)" fill="#FFFFFF"/>
+          <rect x="362" y="231" width="66" height="26" rx="6" transform="rotate(-1 395 244)" fill="#FFFFFF"/>
+          <rect x="440" y="231" width="72" height="26" rx="6" transform="rotate(1 476 244)" fill="#FFFFFF"/>
+          <rect x="524" y="231" width="64" height="26" rx="6" transform="rotate(-1.5 556 244)" fill="#FFFFFF"/>
+          <path d="M600 244 L630 244" stroke="#C2D1D5" marker-end="url(#c2dAr)"/>
+
+          <path d="M368 302 L376 302" stroke="#C2D1D5"/>
+          <rect x="100" y="289" width="266" height="26" rx="6" transform="rotate(-0.8 233 302)" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <rect x="378" y="289" width="136" height="26" rx="6" transform="rotate(1.2 446 302)" fill="#FFFFFF"/>
+          <path d="M526 302 L630 302" stroke="#C2D1D5" marker-end="url(#c2dAr)"/>
+        </g>
+
+        <text class="c2dA" x="30" y="74">RUNG 1</text>
+        <text class="c2dM" x="175" y="74" text-anchor="middle">cat data/orders.csv</text>
+        <text class="c2dM" x="303" y="74" text-anchor="middle">grep 8683</text>
+        <text class="c2dM" x="384" y="74" text-anchor="middle">wc -l</text>
+        <text class="c2dV" x="650" y="68">10</text>
+        <text class="c2dS" x="650" y="86">lines contain 8683 anywhere</text>
+
+        <text class="c2dA" x="30" y="132">RUNG 2</text>
+        <text class="c2dM" x="203" y="132" text-anchor="middle">cut -d, -f2 data/orders.csv</text>
+        <text class="c2dM" x="382" y="132" text-anchor="middle">grep -c '^8683$'</text>
+        <text class="c2dV" x="650" y="126">9</text>
+        <text class="c2dS" x="650" y="144">field 2 is exactly 8683</text>
+
+        <text class="c2dA" x="30" y="190">RUNG 3</text>
+        <text class="c2dM" x="147" y="190" text-anchor="middle">cut -d, -f2</text>
+        <text class="c2dM" x="229" y="190" text-anchor="middle">sort</text>
+        <text class="c2dM" x="297" y="190" text-anchor="middle">uniq -c</text>
+        <text class="c2dM" x="378" y="190" text-anchor="middle">sort -rn</text>
+        <text class="c2dM" x="458" y="190" text-anchor="middle">head -5</text>
+        <text class="c2dV" x="650" y="184">9 8683</text>
+        <text class="c2dS" x="650" y="202">top; 1,566 lines in, header too</text>
+
+        <text class="c2dA" x="30" y="248">RUNG 4</text>
+        <text class="c2dM" x="143" y="248" text-anchor="middle">tail -n +2</text>
+        <text class="c2dM" x="245" y="248" text-anchor="middle">cut -d, -f2</text>
+        <text class="c2dM" x="327" y="248" text-anchor="middle">sort</text>
+        <text class="c2dM" x="395" y="248" text-anchor="middle">uniq -c</text>
+        <text class="c2dM" x="476" y="248" text-anchor="middle">sort -rn</text>
+        <text class="c2dM" x="556" y="248" text-anchor="middle">head -5</text>
+        <text class="c2dV" x="650" y="242">1,565</text>
+        <text class="c2dS" x="650" y="260">lines counted; same top five</text>
+
+        <text class="c2dA" x="30" y="306">CRLF</text>
+        <text class="c2dM" x="233" y="306" text-anchor="middle">tr -d '\r' &lt; fixtures/orders-crlf.csv</text>
+        <text class="c2dM" x="446" y="306" text-anchor="middle">grep -c '102.90$'</text>
+        <text class="c2dV" x="650" y="300">2</text>
+        <text class="c2dS" x="650" y="318">again; 0 before the tr -d</text>
+
+        <text class="c2dN" x="30" y="350">Outputs printed by the sandbox on Olist rows (CC BY-NC-SA 4.0). Rung 5 and the audit are session 6.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - every rung changes the number for a reason you can say out loud; if you cannot say it, the rung is not finished</figcaption>
+    </figure>
+
+    <div class="cln-sandbox" data-try="head -3 data/orders.csv ;; grep -c 8683 data/orders.csv ;; grep '^10250,' data/orders.csv ;; grep -c credit_card data/orders.csv ;; cat data/orders.csv | grep 8683 | wc -l ;; cut -d, -f7 data/orders.csv | sort | uniq -c ;; grep -i CREDIT_CARD data/orders.csv | wc -l ;; tr -d &#39;\r&#39; &lt; fixtures/orders-crlf.csv | grep -c &#39;102.90$&#39;"></div>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Look before you pipe.</strong> Print the header and two rows, then the same two rows without the header. <code>tail -n +2</code> starts at line 2.</p>
+        <div class="prompt-box good"><span class="label">★ Step 1 · head, then tail -n +2</span>$ head -3 data/orders.csv
+order_id,customer_id,purchase_date,estimated_date,delivered_date,payment_seq,payment_type,payment_value,order_value
+10001,2307,2017-06-01,2017-06-26,13/06/2017,1,credit_card,120.87,102.90
+10002,9272,2017-06-01,2017-06-28,11/07/2017,1,credit_card,61.19,129.90
+$ head -3 data/orders.csv | tail -n +2
+10001,2307,2017-06-01,2017-06-26,13/06/2017,1,credit_card,120.87,102.90
+10002,9272,2017-06-01,2017-06-28,11/07/2017,1,credit_card,61.19,129.90</div>
+      </div>
+      <div class="step">
+        <p><strong>Rung 1: the quick grep.</strong> Ten lines mention 8683. It happens to equal the audited answer, for a fragile reason: grep matched the digits anywhere in a line, and on this file nothing else contains them. A right-looking number from a fragile pipeline proves nothing yet.</p>
+        <div class="prompt-box good"><span class="label">★ Step 2 · rung 1, cat | grep | wc -l</span>$ cat data/orders.csv | grep 8683 | wc -l
+10</div>
+      </div>
+      <div class="step">
+        <p><strong>Rung 2: match the column, not the line.</strong> Cut out field 2 and count lines that are exactly 8683. The count drops to 9. One row, order 10250, stores the ID as <code>8683 </code> with a trailing space: trap T1.</p>
+        <div class="prompt-box good"><span class="label">★ Step 3 · rung 2, cut then an anchored grep</span>$ cut -d, -f2 data/orders.csv | grep -c '^8683$'
+9
+$ grep '^10250,' data/orders.csv
+10250,8683 ,2017-09-05,2017-09-22,11/09/2017,1,credit_card,51.75,39.90</div>
+      </div>
+      <div class="step">
+        <p><strong>Rung 3: every customer at once.</strong> Sort the key, count each run with <code>uniq -c</code>, biggest first, top five. Then count what went in: 1,566 lines, so the header was counted as a customer.</p>
+        <div class="prompt-box good"><span class="label">★ Step 4 · rung 3, sort | uniq -c | sort -rn</span>$ cut -d, -f2 data/orders.csv | sort | uniq -c | sort -rn | head -5
+      9 8683
+      7 8163
+      6 4382
+      5 1706
+      4 7876
+$ cut -d, -f2 data/orders.csv | wc -l
+1566
+
+Your terminal may pad the counts differently (GNU pads to 7 columns, macOS to 4); the numbers are the same.</div>
+      </div>
+      <div class="step">
+        <p><strong>Rung 4: drop the header first.</strong> Put <code>tail -n +2</code> at the front. The top five does not move, but now 1,565 lines go in: one per data row. Still one per payment, though, and 8683 is still split by its spaced row; that is why rung 5 exists.</p>
+        <div class="prompt-box good"><span class="label">★ Step 5 · rung 4, tail -n +2 in front</span>$ tail -n +2 data/orders.csv | cut -d, -f2 | sort | uniq -c | sort -rn | head -5
+      9 8683
+      7 8163
+      6 4382
+      5 1706
+      4 7876
+$ tail -n +2 data/orders.csv | cut -d, -f2 | wc -l
+1565</div>
+      </div>
+      <div class="step">
+        <p><strong>Break it on purpose: remove the sort.</strong> Count how many lines <code>uniq -c</code> produces with and without the sort in front of it. Without it, uniq merges almost nothing.</p>
+        <div class="prompt-box good"><span class="label">★ Step 6 · uniq without sort</span>$ tail -n +2 data/orders.csv | cut -d, -f2 | uniq -c | wc -l
+1486
+$ tail -n +2 data/orders.csv | cut -d, -f2 | sort | uniq -c | wc -l
+1392</div>
+      </div>
+      <div class="step">
+        <p><strong>The CRLF check.</strong> Same pattern, three answers: 2 on the original, 0 on the CRLF copy, 2 again once <code>tr -d '\r'</code> has removed the carriage returns. tr reads stdin only, hence the <code>&lt;</code>.</p>
+        <div class="prompt-box good"><span class="label">★ Step 7 · grep -c '102.90$' and tr -d '\r'</span>$ grep -c '102.90$' data/orders.csv
+2
+$ grep -c '102.90$' fixtures/orders-crlf.csv
+0
+$ tr -d '\r' &lt; fixtures/orders-crlf.csv | grep -c '102.90$'
+2</div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <p><strong>Grow it, run it, say why the number moved.</strong> Add one stage, run the whole line, and say in one sentence why the count changed: "the header left", "the spaced row stopped matching". If you cannot, take the stage off and look at its output with <code>head</code>. The same question as a pivot table is in <a href="https://phoebefu6.github.io/learn-excel-sheets-with-phoebe/">the same count, in a spreadsheet</a>; session 6 cleans the key, collapses payments to orders and reaches customer 8683 with 10.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 3</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Count per payment type, without the header.</strong> In the sandbox, run <code>cut -d, -f7 data/orders.csv | sort | uniq -c</code>, find the line that is not a payment method, then fix the pipeline with <code>tail -n +2</code> and check it is gone.</li>
+      <li><strong>Pipe one of your own files.</strong> Take a CSV you work with, check with <code>head</code> that it has no quoted commas, and build a per-key count of one column. Say why each stage is there.</li>
+      <li><strong>Ask what one row is.</strong> For that same file, write one sentence: is a row an order, a payment, a line item or an event? Count distinct values of its ID column with <code>tail -n +2 | cut | sort -u | wc -l</code> and compare with the row count.</li>
+      <li><strong>Test for CRLF.</strong> On a file someone sent you, compare <code>grep -c 'x$'</code> (use a value you know ends a line) before and after <code>tr -d '\r' &lt;</code>. Note whether the counts differ.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 2 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · What does <code>tail -n +2 data/orders.csv</code> print?</p>
+      <button class="qopt" type="button">A · The last two lines of the file</button>
+      <button class="qopt" type="button">B · Only the second line, the first data row</button>
+      <button class="qopt" type="button">C · Every line from line 2 to the end: all the rows without the header</button>
+      <button class="qopt" type="button">D · The file with two lines added at the end</button>
+      <p class="qwhy">With a plus sign, <code>-n +num</code> starts output at line num, so +2 skips exactly the first line. Without the plus, <code>tail -n 2</code> would print the last two lines. On a CSV this is the standard way to keep the header out of a count: 1,566 lines become 1,565.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · Why does a per-customer count need <code>sort</code> before <code>uniq -c</code>?</p>
+      <button class="qopt" type="button">A · uniq merges only identical lines that are next to each other; sort puts equal keys together so each customer becomes one run</button>
+      <button class="qopt" type="button">B · uniq refuses to run on unsorted input and prints an error</button>
+      <button class="qopt" type="button">C · sort removes the header line so uniq does not count it</button>
+      <button class="qopt" type="button">D · It does not; sort only makes the output look tidy</button>
+      <p class="qwhy">GNU and POSIX uniq both detect repeats only when they are adjacent, and uniq gives no warning on unsorted input. In the sandbox, uniq without the sort produced 1486 lines against 1392 with it. sort does nothing about the header; tail -n +2 does.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · <code>grep -c '102.90$'</code> finds 2 lines in orders.csv and 0 in the CRLF copy of the same file. Why?</p>
+      <button class="qopt" type="button">A · The CRLF copy has fewer rows</button>
+      <button class="qopt" type="button">B · grep cannot read files created on Windows</button>
+      <button class="qopt" type="button">C · The dot in the pattern stops matching in the CRLF copy</button>
+      <button class="qopt" type="button">D · Each line in the copy ends with an invisible carriage return, so <code>$</code> never comes right after the 0; <code>tr -d '\r'</code> brings the count back to 2</button>
+      <p class="qwhy">Both files have 1,566 lines and the same values. The only difference is the extra carriage return before every newline, which sits between the last digit and the end of the line. Delete it with tr and the anchored pattern matches again.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">GNU Coreutils manual 9.12: head, tail, wc, cut invocation</span><span class="note">head prints 10 lines by default; tail -n +num starts at line num; wc -l counts newlines and a last line without one is not counted; cut fields from 1, default TAB, lines without the delimiter printed whole unless -s, no CSV quoting; read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">GNU Coreutils manual 9.12: sort, uniq, tr invocation</span><span class="note">sort -n -r -t -k -u, locale collation and the LC_ALL=C advice; uniq counts only adjacent repeats; tr -d deletes a character set; read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The Open Group Base Specifications Issue 8 (POSIX): uniq, grep</span><span class="note">uniq detects repeats only when adjacent and -c precedes each line with a count; grep -i case-insensitive, -v non-matching lines, -c a count of selected lines; read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">bash(1) man page, Pipelines</span><span class="note">The return status of a pipeline is the exit status of the last command, unless pipefail is enabled; read in the installed manual, GNU bash 3.2.57 on macOS</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Ferncastle, Maren, the traps and the CRLF fixture</span><span class="note">Constructed for teaching on derived, masked Olist rows (Brazilian E-Commerce Public Dataset by Olist, CC BY-NC-SA 4.0); every count is printed by the sandbox or measured by the bench engine</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Grow, run, say why the number moved</span><span class="note">Common practice assembled here; no single source prescribes it</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 2 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>The pipe</b><span>a | b sends a's stdout to b's stdin. The pipeline's status is the last command's, unless pipefail.</span></div>
+      <div class="cheat-item"><b>head and tail</b><span>head -3 the top three · tail -n +2 everything from line 2, so no header · wc -l counts newlines.</span></div>
+      <div class="cheat-item"><b>cut</b><span>cut -d, -f2 one column, -f1,2 two. Fields from 1, default TAB. No CSV mode: quoted commas break it.</span></div>
+      <div class="cheat-item"><b>grep flags</b><span>-i ignore case · -v keep non-matching · -c count only · '^x$' exactly x. Single-quote the pattern.</span></div>
+      <div class="cheat-item"><b>Count per key</b><span>cut | sort | uniq -c | sort -rn | head. Sort before uniq: it merges only adjacent lines. LC_ALL=C for a reproducible order.</span></div>
+      <div class="cheat-item"><b>Header and CRLF</b><span>Header counted? tail -n +2. Anchored match returns 0? tr -d '\r' &lt; file first. And ask what one row is.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Maren can now make the file answer a question. Session 3 looks at what surrounds every command: variables and <code>export</code>, how the shell finds a program on your PATH, why single and double quotes behave differently, and why sort and join should agree on one locale. It is the session that explains most "command not found" messages and most scripts that work for one person and not the next.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 2 of 6 · learn-command-line-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="01-where-am-i.html">← Prev: Where am I?</a> &nbsp;·&nbsp; <a href="03-the-environment.html">Next: The environment →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/cln-data.js?v=1"></script>
+<script src="../assets/cln-live.js?v=3"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

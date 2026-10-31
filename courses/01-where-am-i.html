@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 1 of 6. The terminal every other course assumes, for data people. What happens when you press Return, where you are in the folder tree, absolute and relative paths, and the habit that matters most: read a command before you run it and say what it touches.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Where am I? - learn command line with phoebe">
+<meta property="og:description" content="Session 1 of 6. Terminal, shell and prompt; paths you can say out loud; and reading a command before you run it.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-command-line-with-phoebe/courses/01-where-am-i.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-command-line-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Where am I? - learn command line with phoebe">
+<meta name="twitter:description" content="Session 1 of 6. Where you are, how to name a file from anywhere, and what a command touches before you press Return.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-command-line-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 1 · Where am I? - learn command line with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-command-line-with-phoebe</a> / Session 1 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Command Line with Phoebe · Session 1 of 6</div>
+    <h1>Where <span class="accent">am I</span>?</h1>
+    <p class="sub">Every data course sooner or later says "open a terminal and run this". Tonight is the hour those courses skip. We look at what actually happens between pressing Return and seeing an answer, learn to say where you are and how to name a file from anywhere, and build the one habit that keeps a terminal safe: read the command before you run it, and say out loud what it will touch.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Foundations</span>
+      <span class="chip audience">Analysts sent a folder of CSVs</span>
+      <span class="chip audience">Anyone told "just run these commands"</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Shell, paths, reading a command</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: walk the folder, classify the README</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">The running case is constructed. Ferncastle is an invented online kitchenware shop. Maren, its analyst, has been sent the order export as a folder of CSV files and a note from Joss, the data engineer: "just run these three commands". Maren has never opened a terminal. Across the six sessions she learns to read those commands, answer her own questions with pipes, and know what every line touches before she presses Return. The folder tree is constructed; the rows inside it are real, derived and masked from the Brazilian E-Commerce Public Dataset by Olist, and every widget that shows them says so.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = type it yourself, in the sandbox</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A picture of the four parts in play when you press Return, so an error message tells you which part complained. The three commands that answer "where am I and what is here?". Paths you can say out loud from anywhere. And a ten-second read you can run on any command a README hands you: what is the program, what are its options and arguments, and does it read, write or delete?</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers terminal, shell, prompt and program</span>
+      <h2>Four parts answer when you press Return</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The word "terminal" hides four separate things, and an error message always comes from one of them. The terminal is a window that draws text and sends your line on. The shell (zsh on a new Mac, bash on most Linux servers) reads the line, splits it into words, expands shortcuts such as <code>~</code> and <code>*</code>, and finds the program. The program does the work and touches files. Its answer comes back as text. Knowing which part spoke is half of reading any error.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four hand-drawn boxes joined by arrows, left to right. You type one line and press Return. The terminal, a window, draws text and sends the line on. The shell, zsh or bash, splits the words, expands the tilde and star, and finds the program wc on your PATH. The program wc opens data/orders.csv and reads it, touching nothing else. A curved arrow carries the output, 1566 data/orders.csv, back to the terminal. The file under the program is marked read only.">
+        <defs>
+          <filter id="c1aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="13" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="c1aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00647D" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="c1aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#10232A" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .c1aH { font: 800 12px Inter, sans-serif; fill: #10232A; }
+          .c1aL { font: 600 12px Inter, sans-serif; fill: #10232A; }
+          .c1aS { font: 400 11px Inter, sans-serif; fill: #4B5F66; }
+          .c1aB { font: 800 11px Inter, sans-serif; fill: #0B4D2C; }
+          .c1aA { font: 700 11px Inter, sans-serif; fill: #00647D; }
+          .c1aM { font: 600 11px "SF Mono", ui-monospace, Menlo, monospace; fill: #10232A; }
+          .c1aN { font: 400 12px Inter, sans-serif; fill: #4B5F66; }
+        </style>
+
+        <text class="c1aH" x="30" y="26">WHAT HAPPENS BETWEEN RETURN AND THE ANSWER</text>
+
+        <g filter="url(#c1aSk)" fill="none" stroke="#10232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="70" width="150" height="110" rx="10" transform="rotate(-0.6 105 125)" fill="#FFFFFF"/>
+          <rect x="220" y="70" width="180" height="110" rx="10" transform="rotate(0.4 310 125)" fill="#F5F1E8"/>
+          <rect x="440" y="70" width="190" height="110" rx="10" transform="rotate(-0.4 535 125)" fill="#E6F3F6"/>
+          <rect x="670" y="70" width="180" height="110" rx="10" transform="rotate(0.5 760 125)" fill="#FFFFFF"/>
+          <path d="M184 125 L214 125" marker-end="url(#c1aAr)"/>
+          <path d="M404 125 L434 125" marker-end="url(#c1aAr)"/>
+          <path d="M634 125 L664 125" marker-end="url(#c1aAr)"/>
+          <rect x="734" y="200" width="52" height="40" rx="3" transform="rotate(-2 760 220)" fill="url(#c1aHc)"/>
+          <path d="M760 184 L760 196"/>
+          <path d="M690 184 C640 236 380 236 320 188" marker-end="url(#c1aAr)"/>
+          <rect x="44" y="146" width="122" height="22" rx="4" fill="#E2F7E9" stroke="#3DDB7C"/>
+        </g>
+
+        <text class="c1aA" x="105" y="62" text-anchor="middle">YOU</text>
+        <text class="c1aL" x="105" y="98" text-anchor="middle">type one line,</text>
+        <text class="c1aL" x="105" y="116" text-anchor="middle">then press Return</text>
+        <text class="c1aM" x="105" y="161" text-anchor="middle">wc -l data/...</text>
+        <text class="c1aA" x="310" y="62" text-anchor="middle">THE TERMINAL</text>
+        <text class="c1aS" x="310" y="104" text-anchor="middle">a window: draws text</text>
+        <text class="c1aS" x="310" y="122" text-anchor="middle">and sends your line on</text>
+        <text class="c1aS" x="310" y="140" text-anchor="middle">Terminal, iTerm, VS Code</text>
+        <text class="c1aA" x="535" y="62" text-anchor="middle">THE SHELL: zsh OR bash</text>
+        <text class="c1aS" x="535" y="104" text-anchor="middle">splits the line into words</text>
+        <text class="c1aS" x="535" y="122" text-anchor="middle">expands ~ and *</text>
+        <text class="c1aS" x="535" y="140" text-anchor="middle">finds wc on your PATH</text>
+        <text class="c1aA" x="760" y="62" text-anchor="middle">THE PROGRAM: wc</text>
+        <text class="c1aS" x="760" y="104" text-anchor="middle">opens the file named</text>
+        <text class="c1aS" x="760" y="122" text-anchor="middle">counts its newlines</text>
+        <text class="c1aS" x="760" y="140" text-anchor="middle">writes the count out</text>
+        <text class="c1aB" x="800" y="226">read only</text>
+        <text class="c1aL" x="505" y="256" text-anchor="middle">the output comes back as text: 1566 data/orders.csv</text>
+
+        <text class="c1aN" x="30" y="288">An error names its speaker: "zsh: command not found" is the shell, "wc: No such file" is the program.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the shell and the program are different speakers; the first word of an error message tells you which one to fix</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Terminal, shell, prompt: three words people use as one<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The <strong>terminal</strong> is the application with the window: Terminal on a Mac, the terminal pane in VS Code, Windows Terminal. It knows nothing about files. The <strong>shell</strong> is the program running inside it that reads what you type. Apple has made zsh the default shell for every newly created user account since macOS 10.15, so a new Mac says <code>zsh:</code> in its errors; most Linux servers you will be sent to run bash. The two agree on everything taught on these pages unless a page says otherwise.</p>
+        <p>The <strong>prompt</strong> is the shell telling you it is ready. In the sandbox it reads <code>you@ferncastle:~/ferncastle$</code>: who you are, which machine, where you are, and a <code>$</code> that means "type now". Your own prompt will look different, often shorter, sometimes with a <code>%</code> instead of <code>$</code>. Never type the prompt itself when you copy a command from a page; the command starts after it.</p>
+        <p><strong>On Windows:</strong> Microsoft's own route is the Windows Subsystem for Linux (WSL), which runs a Linux environment on the Windows machine without a separate virtual machine. Everything on these pages works inside it.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why the program, not the shell, opens your files<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>When you type <code>wc -l data/orders.csv</code>, the shell does not count anything. It cuts the line into three words, sees that the first is a command name with no slash in it, and searches each folder listed in your <code>PATH</code> variable for a program called <code>wc</code>. Then it starts that program and hands it the other two words. <code>wc</code> opens the file, counts newline characters and prints the count.</p>
+        <p>That split matters when something goes wrong. <code>zsh: command not found: wcc</code> means the shell searched PATH and found nothing called <code>wcc</code>: a typo or a tool that is not installed. <code>wc: data/order.csv: No such file or directory</code> means the shell found <code>wc</code> happily and the program could not find the file: a wrong path. Session 3 opens up PATH; for tonight, read the first word of the error.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>"It says command not found, so the data must be broken."</strong> A familiar first hour: an analyst pastes a line from a README, gets an error and concludes the file is the problem. Usually the error came from the shell, before any file was opened: the tool was not installed, or the line still had the <code>$</code> from the page in front of it. Read who is speaking before you go looking for what is wrong.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers pwd, ls, cd and paths</span>
+      <h2>Paths you can say out loud</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The shell always has a current folder, its working directory, and every file name you type without a leading slash is read from there. Three commands answer the question in the title: <code>pwd</code> prints where you are, <code>ls</code> lists what is here, <code>cd</code> moves you. A path that starts at <code>/</code> is absolute and works from anywhere. A path that does not is relative and depends on where you stand.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="On the left, the Ferncastle folder tree drawn by hand as an indented list: the root slash, home, you (also written tilde), ferncastle highlighted as you are here, and inside it data with orders.csv, customers.csv and items.csv, a folder called exports 2018, and tmp. On the right, three cards. Absolute path: /home/you/ferncastle/data/orders.csv, starts at the root and works from any folder. Relative path: data/orders.csv, starts where you are and works only from ferncastle. Up one level: from inside data, ../tmp means the tmp folder next door.">
+        <defs>
+          <filter id="c1bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="29" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="c1bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#10232A" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .c1bH { font: 800 12px Inter, sans-serif; fill: #10232A; }
+          .c1bL { font: 600 12px Inter, sans-serif; fill: #10232A; }
+          .c1bS { font: 400 11px Inter, sans-serif; fill: #4B5F66; }
+          .c1bB { font: 800 11px Inter, sans-serif; fill: #0B4D2C; }
+          .c1bA { font: 700 11px Inter, sans-serif; fill: #00647D; }
+          .c1bM { font: 600 12px "SF Mono", ui-monospace, Menlo, monospace; fill: #003E4E; }
+          .c1bN { font: 400 12px Inter, sans-serif; fill: #4B5F66; }
+        </style>
+
+        <text class="c1bH" x="30" y="26">ONE TREE, THREE WAYS TO NAME THE SAME PLACE</text>
+
+        <g filter="url(#c1bSk)" fill="none" stroke="#10232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="350" height="268" rx="10" transform="rotate(-0.3 205 178)" fill="#FFFFFF"/>
+          <path d="M52 70 L52 100 L66 100 M76 106 L76 130 L90 130 M100 136 L100 160 L114 160" stroke="#C2D1D5"/>
+          <path d="M124 166 L124 280 M124 190 L138 190 M124 250 L138 250 M124 280 L138 280" stroke="#C2D1D5"/>
+          <path d="M148 196 L148 220 L162 220" stroke="#C2D1D5"/>
+          <rect x="114" y="147" width="210" height="22" rx="5" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <rect x="420" y="50" width="430" height="84" rx="10" transform="rotate(0.4 635 92)" fill="#FFFFFF"/>
+          <rect x="420" y="146" width="430" height="84" rx="10" transform="rotate(-0.4 635 188)" fill="#E6F3F6"/>
+          <rect x="420" y="242" width="430" height="64" rx="10" transform="rotate(0.3 635 274)" fill="#FFFFFF"/>
+        </g>
+
+        <text class="c1bM" x="44" y="70">/</text>
+        <text class="c1bM" x="70" y="104">home/</text>
+        <text class="c1bM" x="94" y="134">you/</text>
+        <text class="c1bS" x="140" y="134">also written ~</text>
+        <text class="c1bM" x="118" y="164">ferncastle/</text>
+        <text class="c1bB" x="218" y="163">you are here</text>
+        <text class="c1bM" x="142" y="194">data/</text>
+        <text class="c1bM" x="166" y="224">orders.csv</text>
+        <text class="c1bS" x="166" y="241">customers.csv, items.csv</text>
+        <text class="c1bM" x="142" y="254">exports 2018/</text>
+        <text class="c1bM" x="142" y="284">tmp/</text>
+
+        <text class="c1bA" x="438" y="72">ABSOLUTE: STARTS AT THE ROOT /</text>
+        <text class="c1bM" x="438" y="98">/home/you/ferncastle/data/orders.csv</text>
+        <text class="c1bS" x="438" y="120">the same file from any folder you are in</text>
+        <text class="c1bA" x="438" y="168">RELATIVE: STARTS WHERE YOU ARE</text>
+        <text class="c1bM" x="438" y="194">data/orders.csv</text>
+        <text class="c1bS" x="438" y="216">works from ~/ferncastle only; from tmp/ it fails</text>
+        <text class="c1bA" x="438" y="264">UP ONE LEVEL: ..</text>
+        <text class="c1bM" x="438" y="290">cd data; ls ../tmp</text>
+        <text class="c1bS" x="600" y="290">lists the tmp folder next door</text>
+
+        <text class="c1bN" x="30" y="332">Ferncastle's tree is constructed. The leading / is the whole difference between the two first cards.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a relative path is a sentence that only makes sense where you are standing; an absolute one makes sense anywhere</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>pwd, ls, cd, and the three shortcuts ~ . ..<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>pwd</code> (print working directory) answers "where am I?" with an absolute path. <code>ls</code> lists the folder you name, or the current one. <code>cd</code> changes the current folder, and with no argument at all it takes you home: the bash manual names HOME as the default for the <code>cd</code> builtin. Remember that last fact; session 6 shows what it costs when a variable you meant to pass to <code>cd</code> turns out to be empty.</p>
+        <p>Three shortcuts carry most of the movement. <code>~</code> is your home folder. <code>.</code> is "this folder". <code>..</code> is "the folder above". So from <code>~/ferncastle/data</code>, <code>ls ../tmp</code> lists the tmp folder beside data, and <code>cd ..</code> takes you back up to ferncastle.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Names with spaces, and why data exports love them<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Ferncastle's folder <code>exports 2018</code> holds a file called <code>orders 2018.csv</code>: spaces in both names, exactly as a spreadsheet export or a shared drive produces them. The shell splits your line into words at spaces before any program sees it, so a name with a space must be quoted, or every space escaped with a backslash. Part 3 shows what happens when it is not.</p>
+        <p>The listing in the sandbox prints one name per line. A real terminal usually prints names in columns, and GNU <code>ls</code> on Linux wraps a name that holds a space in quotes, like <code>'exports 2018'</code>. That is the tool helping you; the quotes are not part of the name.</p>
+      </div>
+    </details>
+
+    <div class="callout tip">
+      <p><strong>Say the path before you type it.</strong> "From ferncastle, into data, the orders file" is <code>data/orders.csv</code>. If you cannot say where you are, run <code>pwd</code> first. It costs nothing, it changes nothing, and it prevents most "No such file or directory" errors.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers reading a command before running it</span>
+      <h2>Read it, then say what it touches</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A command line is a small sentence: the program, then options that change how it behaves (usually starting with a dash), then arguments that name what it works on. Before you press Return on a line someone else wrote, read it in that order and answer one question: does it only read, does it write a file, or does it delete one? Reading costs ten seconds; a delete has no undo.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two rows of hand-drawn word chips. Top row, with quotes: wc, -l, and one chip holding exports 2018/orders 2018.csv, labelled command, option, one argument; a note says it reads one file and writes nothing, and it prints 879. Bottom row, without quotes: the same line becomes five chips, wc, -l, exports, 2018/orders and 2018.csv; the last three are outlined in red and labelled three arguments, three lookups, zero files found, exit status 1.">
+        <defs>
+          <filter id="c1cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="43" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .c1cH { font: 800 12px Inter, sans-serif; fill: #10232A; }
+          .c1cL { font: 600 12px Inter, sans-serif; fill: #10232A; }
+          .c1cS { font: 400 11px Inter, sans-serif; fill: #4B5F66; }
+          .c1cB { font: 800 11px Inter, sans-serif; fill: #0B4D2C; }
+          .c1cA { font: 700 11px Inter, sans-serif; fill: #00647D; }
+          .c1cR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .c1cM { font: 600 13px "SF Mono", ui-monospace, Menlo, monospace; fill: #10232A; }
+          .c1cN { font: 400 12px Inter, sans-serif; fill: #4B5F66; }
+        </style>
+
+        <text class="c1cH" x="30" y="30">WITH QUOTES: ONE NAME, ONE ARGUMENT</text>
+        <text class="c1cH" x="30" y="170">WITHOUT QUOTES: THE SHELL SPLITS ONE NAME INTO THREE</text>
+
+        <g filter="url(#c1cSk)" fill="none" stroke="#10232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="52" width="70" height="40" rx="8" transform="rotate(-2 75 72)" fill="#E6F3F6"/>
+          <rect x="130" y="52" width="70" height="40" rx="8" transform="rotate(1.5 165 72)" fill="#FFFFFF"/>
+          <rect x="220" y="52" width="330" height="40" rx="8" transform="rotate(-0.6 385 72)" fill="#FFFFFF"/>
+          <rect x="600" y="50" width="250" height="78" rx="10" transform="rotate(0.5 725 89)" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <rect x="40" y="192" width="60" height="40" rx="8" transform="rotate(1.5 70 212)" fill="#E6F3F6"/>
+          <rect x="115" y="192" width="60" height="40" rx="8" transform="rotate(-1.5 145 212)" fill="#FFFFFF"/>
+          <rect x="190" y="192" width="110" height="40" rx="8" transform="rotate(2 245 212)" fill="#FEF2F2" stroke="#FCA5A5"/>
+          <rect x="315" y="192" width="150" height="40" rx="8" transform="rotate(-1.2 390 212)" fill="#FEF2F2" stroke="#FCA5A5"/>
+          <rect x="480" y="192" width="110" height="40" rx="8" transform="rotate(1.8 535 212)" fill="#FEF2F2" stroke="#FCA5A5"/>
+          <rect x="620" y="190" width="230" height="64" rx="10" transform="rotate(-0.5 735 222)" fill="#FFFFFF"/>
+        </g>
+
+        <text class="c1cM" x="75" y="77" text-anchor="middle">wc</text>
+        <text class="c1cM" x="165" y="77" text-anchor="middle">-l</text>
+        <text class="c1cM" x="385" y="77" text-anchor="middle">"exports 2018/orders 2018.csv"</text>
+        <text class="c1cA" x="75" y="114" text-anchor="middle">COMMAND</text>
+        <text class="c1cA" x="165" y="114" text-anchor="middle">OPTION</text>
+        <text class="c1cA" x="385" y="114" text-anchor="middle">ONE ARGUMENT: THE FILE</text>
+        <text class="c1cB" x="616" y="74">TOUCHES: reads one file</text>
+        <text class="c1cS" x="616" y="94">writes nothing, deletes nothing</text>
+        <text class="c1cL" x="616" y="114">prints 879 and the name</text>
+
+        <text class="c1cM" x="70" y="217" text-anchor="middle">wc</text>
+        <text class="c1cM" x="145" y="217" text-anchor="middle">-l</text>
+        <text class="c1cM" x="245" y="217" text-anchor="middle">exports</text>
+        <text class="c1cM" x="390" y="217" text-anchor="middle">2018/orders</text>
+        <text class="c1cM" x="535" y="217" text-anchor="middle">2018.csv</text>
+        <text class="c1cR" x="390" y="254" text-anchor="middle">three arguments, three lookups, zero files found</text>
+        <text class="c1cR" x="636" y="214">exit status 1</text>
+        <text class="c1cS" x="636" y="236">wc: exports: No such file</text>
+
+        <text class="c1cN" x="30" y="300">Counts from the sandbox on Ferncastle's constructed tree; 879 lines is 878 rows plus the header.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the program never sees your spaces; the shell has already cut the line into words, so quote any name that holds one</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Program, options, arguments: the reading order<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Read left to right. The first word is the program: look it up if you do not know it (<code>man wc</code>, or <code>wc --help</code> on Linux). Words starting with a dash are options: <code>-l</code> tells <code>wc</code> to print only the line count. Everything else is usually an argument: what the program works on, most often a file or folder name. The shell has already done three things to the line by then: split it at spaces, replaced <code>~</code> with your home folder, and replaced any word with <code>*</code> in it by the names that match.</p>
+        <p>Quoting switches the splitting off. The bash manual is exact about it: single quotes preserve the literal value of every character inside them; double quotes preserve every character except <code>$</code>, the backtick and the backslash, which keep their special meaning. Session 3 uses that difference; tonight, the rule is that a name with a space goes in quotes.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Reads, writes, deletes: the three answers, and the characters that change them<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Reads only:</strong> <code>pwd</code>, <code>ls</code>, <code>cat</code>, <code>head</code>, <code>wc</code>, and everything in session 2 when it ends at the screen. Run these freely. <strong>Writes:</strong> any line containing <code>&gt;</code> writes its output into the file after it, creating it or replacing whatever was there; <code>&gt;&gt;</code> adds to the end instead. <code>cp</code> and <code>mv</code> write too, and silently replace a file that already has the target name. <strong>Deletes:</strong> <code>rm</code>, and <code>rm -r</code> or <code>rm -rf</code> for whole folders. There is no bin to restore from.</p>
+        <p>One character can move a line between those answers, which is why reading matters more than memorising. And a <code>*</code> in a delete is the most dangerous character on the keyboard, because you cannot see what it matched until afterwards. Before any <code>rm</code> with a <code>*</code>, run <code>ls</code> with the same pattern and read the list. If no file matches, bash passes the pattern through unchanged and zsh stops with "no matches found"; that difference is in each shell's manual and it is why a line can behave differently on a colleague's machine.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The export with a space in its name.</strong> A familiar pattern: someone saves a spreadsheet as "Q1 orders.csv", a script built for "q1_orders.csv" is pointed at it, and the error says a file called "Q1" does not exist. Nobody named a file "Q1". The shell cut the name in two before the program ever ran. Quote the name, or rename the file once with no spaces; both fixes are fine, and only one of them survives the next export.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Walk the Ferncastle folder, then classify Joss's README</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Type every step into the sandbox below. It is a simulator running in this page: nothing is installed, nothing on your computer is read or written, and Reset gives you a fresh copy of the folder. The commands are the real ones, so they also work in your own terminal on a folder of your own; every step until the last one only reads.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A hand-drawn sheet on the left headed Joss's README with three commands: wc -l data/*.csv, head -100 data/orders.csv greater-than tmp/sample.csv, and rm -rf tmp/*. Arrows lead to three bins on the right. Reads only, outlined in green: the first command, prints four line counts. Writes a new file: the second, the greater-than sign creates or replaces tmp/sample.csv. Deletes: the third, everything in tmp, no undo, outlined in red.">
+        <defs>
+          <filter id="c1dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="47" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="c1dHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00647D" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="c1dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#10232A" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .c1dH { font: 800 12px Inter, sans-serif; fill: #10232A; }
+          .c1dL { font: 600 12px Inter, sans-serif; fill: #10232A; }
+          .c1dS { font: 400 11px Inter, sans-serif; fill: #4B5F66; }
+          .c1dB { font: 800 11px Inter, sans-serif; fill: #0B4D2C; }
+          .c1dR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .c1dA { font: 700 11px Inter, sans-serif; fill: #00647D; }
+          .c1dM { font: 600 11px "SF Mono", ui-monospace, Menlo, monospace; fill: #10232A; }
+          .c1dN { font: 400 12px Inter, sans-serif; fill: #4B5F66; }
+        </style>
+
+        <text class="c1dH" x="30" y="26">THREE LINES FROM A README, SORTED BY WHAT THEY TOUCH BEFORE ANY OF THEM RUNS</text>
+
+        <g filter="url(#c1dSk)" fill="none" stroke="#10232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="350" height="190" rx="8" transform="rotate(-0.6 205 145)" fill="#FFFFFF"/>
+          <rect x="44" y="64" width="130" height="16" rx="3" fill="url(#c1dHc)" stroke="none"/>
+          <path d="M44 116 L360 116 M44 160 L360 160 M44 204 L360 204" stroke="#C2D1D5" stroke-width="1.2"/>
+          <path d="M384 100 L452 76" marker-end="url(#c1dAr)"/>
+          <path d="M384 144 L452 146" marker-end="url(#c1dAr)"/>
+          <path d="M384 188 L452 216" marker-end="url(#c1dAr)"/>
+          <rect x="470" y="50" width="380" height="54" rx="10" transform="rotate(0.5 660 77)" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <rect x="470" y="120" width="380" height="54" rx="10" transform="rotate(-0.4 660 147)" fill="#E6F3F6"/>
+          <rect x="470" y="190" width="380" height="54" rx="10" transform="rotate(0.4 660 217)" fill="#FEF2F2" stroke="#FCA5A5"/>
+        </g>
+
+        <text class="c1dA" x="182" y="77">JOSS'S README</text>
+        <text class="c1dM" x="48" y="106">wc -l data/*.csv</text>
+        <text class="c1dM" x="48" y="150">head -100 data/orders.csv &gt; tmp/sample.csv</text>
+        <text class="c1dM" x="48" y="194">rm -rf tmp/*</text>
+        <text class="c1dS" x="48" y="228">three lines; one of them cannot be undone</text>
+
+        <text class="c1dB" x="488" y="72">READS ONLY</text>
+        <text class="c1dS" x="488" y="92">line 1: prints four counts, changes nothing</text>
+        <text class="c1dL" x="488" y="142">WRITES A NEW FILE</text>
+        <text class="c1dS" x="488" y="162">line 2: the &gt; creates, or replaces, tmp/sample.csv</text>
+        <text class="c1dR" x="488" y="212">DELETES, NO UNDO</text>
+        <text class="c1dS" x="488" y="232">line 3: everything the * matches inside tmp/</text>
+
+        <text class="c1dN" x="30" y="274">Joss and the README are constructed. Run ls tmp/* before line 3 and read what the * will match.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the bins are decided by reading, before anything runs: a dash-option never changes the bin, a &gt; or an rm always does</figcaption>
+    </figure>
+
+    <div class="cln-sandbox" data-try="pwd|ls|ls data|wc -l data/orders.csv|wc -l data/*.csv|head -3 data/orders.csv|ls &quot;exports 2018&quot;"></div>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Ask where you are, then what is here.</strong> Two read-only commands. Say the answer out loud as a path: "home, you, ferncastle".</p>
+        <div class="prompt-box good"><span class="label">★ Step 1 · pwd and ls</span>$ pwd
+/home/you/ferncastle
+$ ls
+README.txt
+data
+exports 2018
+fixtures
+tmp</div>
+      </div>
+      <div class="step">
+        <p><strong>Look inside a folder without moving, then move and look back.</strong> <code>ls data</code> lists data from where you stand. <code>cd data</code> moves you into it; <code>ls ..</code> lists the folder above.</p>
+        <div class="prompt-box good"><span class="label">★ Step 2 · ls a folder, cd, and ..</span>$ ls data
+customers.csv
+items.csv
+orders.csv
+$ cd data
+$ pwd
+/home/you/ferncastle/data
+$ ls ..
+README.txt
+data
+exports 2018
+fixtures
+tmp
+$ cd ..</div>
+      </div>
+      <div class="step">
+        <p><strong>Count lines before you open anything.</strong> <code>wc -l</code> counts newline characters, so on a CSV it is rows plus one header line. The <code>*</code> is expanded by the shell into the three file names before <code>wc</code> runs, and <code>wc</code> adds a total.</p>
+        <div class="prompt-box good"><span class="label">★ Step 3 · wc -l, one file and a glob</span>$ wc -l data/orders.csv
+1566 data/orders.csv
+$ wc -l data/*.csv
+1371 data/customers.csv
+1750 data/items.csv
+1566 data/orders.csv
+4687 total
+
+Your terminal may pad the numbers with spaces; the counts are the same.</div>
+      </div>
+      <div class="step">
+        <p><strong>Read the top of a file, not the whole of it.</strong> <code>head -3</code> prints the first three lines: the header and two rows. Notice the dates already disagree with each other, ISO in two columns and day-first in the third; session 2 deals with it.</p>
+        <div class="prompt-box good"><span class="label">★ Step 4 · head</span>$ head -3 data/orders.csv
+order_id,customer_id,purchase_date,estimated_date,delivered_date,payment_seq,payment_type,payment_value,order_value
+10001,2307,2017-06-01,2017-06-26,13/06/2017,1,credit_card,120.87,102.90
+10002,9272,2017-06-01,2017-06-28,11/07/2017,1,credit_card,61.19,129.90</div>
+      </div>
+      <div class="step">
+        <p><strong>Handle the name with a space, both ways.</strong> First with quotes, then without, and read the three errors as three arguments the shell made out of one name.</p>
+        <div class="prompt-box good"><span class="label">★ Step 5 · quote the space</span>$ wc -l "exports 2018/orders 2018.csv"
+879 exports 2018/orders 2018.csv
+$ wc -l exports 2018/orders 2018.csv
+wc: exports: No such file or directory
+wc: 2018/orders: No such file or directory
+wc: 2018.csv: No such file or directory
+0 total</div>
+      </div>
+      <div class="step">
+        <p><strong>Classify Joss's three lines before running any of them.</strong> Write the bin next to each line. Then, and only then, look at what the delete would match, and run it in the sandbox, where Reset puts everything back.</p>
+        <div class="prompt-box good"><span class="label">★ Step 6 · read, classify, then look before you delete</span>wc -l data/*.csv                            READS ONLY
+head -100 data/orders.csv &gt; tmp/sample.csv  WRITES tmp/sample.csv
+rm -rf tmp/*                                DELETES everything in tmp/
+
+$ head -100 data/orders.csv &gt; tmp/sample.csv
+$ ls tmp/*
+tmp/sample.csv
+tmp/scratch-1.txt
+tmp/scratch-2.txt
+$ rm -rf tmp/*
+$ ls tmp
+(nothing: three files gone, in the sandbox only)</div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <p><strong>Make "ls first" a reflex.</strong> Any line with <code>rm</code> and a <code>*</code>: replace <code>rm -rf</code> with <code>ls</code>, run it, read the list, then put <code>rm</code> back. It is the cheapest safety habit on the command line, and the sandbox in session 6 counts what skipping it costs.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 2</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Find your own shell.</strong> Open a terminal on your machine and run <code>echo $SHELL</code>. Note whether it says zsh or bash, and what your prompt ends with.</li>
+      <li><strong>Walk one real folder.</strong> With <code>pwd</code>, <code>ls</code> and <code>cd</code> only, find a CSV you work with and count its lines with <code>wc -l</code>. Write its absolute path and a relative path to it from your home folder.</li>
+      <li><strong>Classify a README.</strong> Take any README or setup guide that tells you to run commands and put every line into reads, writes or deletes. Mark each <code>&gt;</code> and each <code>*</code>.</li>
+      <li><strong>Bring one error message.</strong> From your own terminal or the sandbox, and say which part spoke: the shell or the program.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 1 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · Maren types <code>wcc -l data/orders.csv</code> and sees <code>zsh: command not found: wcc</code>. What does that tell her?</p>
+      <button class="qopt" type="button">A · The file data/orders.csv is damaged and cannot be opened</button>
+      <button class="qopt" type="button">B · The shell searched for a program called wcc and found none; no file was opened, so the fix is the first word</button>
+      <button class="qopt" type="button">C · The terminal application needs to be reinstalled</button>
+      <button class="qopt" type="button">D · She is in the wrong folder and should cd to data first</button>
+      <p class="qwhy">The message starts with "zsh", so the shell is speaking, and "command not found" means the PATH search for the first word failed. The program never started, so no file was touched; the folder does not matter yet.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · Maren is in <code>~/ferncastle/tmp</code>. Which path reaches the orders file?</p>
+      <button class="qopt" type="button">A · <code>data/orders.csv</code>, because the data folder is part of ferncastle</button>
+      <button class="qopt" type="button">B · <code>/data/orders.csv</code>, because the slash means "the project root"</button>
+      <button class="qopt" type="button">C · <code>./data/orders.csv</code>, because the dot means "the project"</button>
+      <button class="qopt" type="button">D · <code>../data/orders.csv</code>, or the absolute <code>/home/you/ferncastle/data/orders.csv</code></button>
+      <p class="qwhy">A relative path starts where you stand, and from tmp there is no data folder, so A and C fail; the dot means "this folder". A leading slash means the root of the whole machine, not the project, so B fails. Up one level with .. and then into data works, and so does the absolute path from anywhere.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · Which of Joss's lines would you run only after reading an <code>ls</code> of the same pattern?</p>
+      <button class="qopt" type="button">A · <code>rm -rf tmp/*</code>: it deletes whatever the * matches, with no undo, and you cannot see the match until you list it</button>
+      <button class="qopt" type="button">B · <code>wc -l data/*.csv</code>: the * makes it dangerous</button>
+      <button class="qopt" type="button">C · <code>head -100 data/orders.csv</code>: head can change the file it reads</button>
+      <button class="qopt" type="button">D · None: commands from a colleague's README are safe to paste</button>
+      <p class="qwhy">A * is only dangerous in a line that writes or deletes; in wc it just names files to read. head reads and never changes its input. The rm line deletes whatever the pattern matches, so list the same pattern first and read the names.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Apple Support, "Use zsh as the default shell on Mac"</span><span class="note">zsh is the default shell for all newly created user accounts, starting with macOS 10.15; read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">GNU Bash Reference Manual: Bourne Shell Variables, Command Search and Execution, Word Splitting, Filename Expansion; bash(1) on quoting</span><span class="note">HOME as the default for cd, the PATH search, splitting of unquoted expansions, a non-matching pattern left unchanged, single and double quotes; read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Zsh manual, Options: NOMATCH</span><span class="note">A pattern with no matches prints an error instead of being left in place; on by default in zsh; read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">GNU Coreutils manual 9.12: wc and head</span><span class="note">wc -l prints newline counts; head prints the first part, 10 lines by default; read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Microsoft Learn, "What is Windows Subsystem for Linux"</span><span class="note">Runs a Linux environment on Windows without a separate virtual machine or dual booting; read at source, one line only</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Ferncastle, Maren, Joss, the folder tree and the README</span><span class="note">Constructed for teaching; the rows are derived, masked Olist rows (CC BY-NC-SA 4.0), and the counts are printed by the sandbox</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The reads, writes, deletes read</span><span class="note">Common practice assembled here; no single source prescribes it</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 1 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Four parts</b><span>Terminal draws text, shell reads the line, program does the work, output comes back. The first word of an error names the speaker.</span></div>
+      <div class="cheat-item"><b>Where am I?</b><span>pwd prints it, ls lists it, cd moves you; cd alone goes home.</span></div>
+      <div class="cheat-item"><b>Shortcuts</b><span>~ home · . this folder · .. the folder above.</span></div>
+      <div class="cheat-item"><b>Two kinds of path</b><span>Leading / = absolute, works anywhere. No slash = relative, works from where you stand.</span></div>
+      <div class="cheat-item"><b>Read a line</b><span>Program, then -options, then arguments. Quote any name with a space.</span></div>
+      <div class="cheat-item"><b>What it touches</b><span>Reads, writes (&gt; &gt;&gt; cp mv), deletes (rm). Before rm with a *, run ls with the same pattern.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Maren can now find the orders file and count its lines. Session 2 makes the file answer a question: pipes that pass one program's output into the next, and the filters that do the work, head, tail, cut, grep, sort, uniq and tr. It also meets the export's traps head on: a header that gets counted, payment rows that look like orders, and customer IDs that are not quite the same text.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 1 of 6 · learn-command-line-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a> &nbsp;·&nbsp; <a href="02-pipes-and-filters.html">Next: Pipes and filters →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/cln-data.js?v=1"></script>
+<script src="../assets/cln-live.js?v=3"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>
