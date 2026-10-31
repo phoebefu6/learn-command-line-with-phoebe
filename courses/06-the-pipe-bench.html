@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 6 of 6. A sandboxed shell in the browser holding Ferncastle's real derived order rows. One question, how many orders did each customer place, climbed in five rungs from cat and grep to the cleaned pipeline that matches the audited answer, plus the cleanup habit and the lazy pipeline that make it worse, counted.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="The pipe bench - learn command line with phoebe">
+<meta property="og:description" content="Session 6 of 6. Five rungs to the audited answer, an rm -rf habit run on a copy, and the counts uniq splits when you skip the sort.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-command-line-with-phoebe/courses/06-the-pipe-bench.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-command-line-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The pipe bench - learn command line with phoebe">
+<meta name="twitter:description" content="Session 6 of 6. A sandboxed shell, real rows, five rungs and two ways to make the answer worse.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-command-line-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 6 · The pipe bench - learn command line with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-command-line-with-phoebe</a> / Session 6 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Command Line with Phoebe · Session 6 of 6</div>
+    <h1>The <span class="accent">pipe</span> bench</h1>
+    <p class="sub">Tonight Maren answers one question with nothing but a pipeline: how many orders did each Ferncastle customer place, and who is top? The bench is a sandboxed shell in this page holding 1,565 real order rows, derived from a Brazilian marketplace. Five rungs climb from a one-line grep to the cleaned pipeline that matches the audited answer to the row. Then two buttons make it worse: a cleanup habit that deletes far more than it meant to, run on a copy and counted, and a lazy pipeline whose counts split without a single error message.</p>
+    <div class="chip-row">
+      <span class="chip level">🔴 Bench night</span>
+      <span class="chip audience">Everyone who has piped into uniq</span>
+      <span class="chip audience">Browser only, nothing to install</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:3">3-14 · The question, the pipeline, the audit</span>
+      <span class="a3" style="flex:6">14-40 · Build-along: the bench, rung by rung</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Ferncastle is constructed; its rows are not. The orders file holds derived, masked rows of the Brazilian E-Commerce Public Dataset by Olist: 1,508 orders by 1,370 customers, one line per payment, with the same planted traps the spreadsheet course meets (IDs stored as text with a leading zero or a trailing space, and orders that repeat because they were paid in parts). The bench never runs anything on your computer. It is a simulator of the commands taught in sessions 1 to 5, and it counts for real on the real rows.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = run the bench yourself</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A pipeline you can defend line by line for "count per key" on a messy export, with the number each stage should leave. A test for any pipeline answer: compare it with an audited one, not with your expectation. And two reflexes, measured: never let an empty variable reach <code>cd</code> before an <code>rm</code>, and never let <code>uniq</code> see anything but sorted, cleaned keys.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the question, the audit and the pipeline</span>
+      <h2>One question, an audited answer, and a pipeline that must reach it</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">The audited answer comes first, computed without a shell: one row per order, the customer ID trimmed and read as a number. Customer 8683 placed 10 orders; three customers placed 4. A pipeline is right when it prints that, not when it prints something plausible. The cleaned pipeline below does, and each stage leaves a number of lines you can predict before you run it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six hand-drawn boxes in a row joined by arrows, the cleaned pipeline stage by stage with the lines each leaves. orders.csv, 1,566 lines, rows plus header. tail -n +2, 1,565, header gone. cut, tr and awk, 1,565, key cleaned. sort -u, 1,508, one line per order. sort and uniq -c, 1,370, one line per customer. sort -rn and head, 5 lines. Below, a green box holds the answer: 10 8683, 4 7876, 4 7762, 4 1706, 3 9805, which matches the audited answer.">
+        <defs>
+          <filter id="c6aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="61" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="c6aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#00647D" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="c6aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#10232A" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .c6aH { font: 800 12px Inter, sans-serif; fill: #10232A; }
+          .c6aS { font: 400 11px Inter, sans-serif; fill: #4B5F66; }
+          .c6aB { font: 800 12px Inter, sans-serif; fill: #0B4D2C; }
+          .c6aV { font: 800 18px Inter, sans-serif; fill: #003E4E; }
+          .c6aM { font: 600 11px "SF Mono", ui-monospace, Menlo, monospace; fill: #00647D; }
+          .c6aK { font: 700 13px "SF Mono", ui-monospace, Menlo, monospace; fill: #10232A; }
+          .c6aN { font: 400 12px Inter, sans-serif; fill: #4B5F66; }
+        </style>
+
+        <text class="c6aH" x="30" y="26">THE CLEANED PIPELINE, AND THE LINES EACH STAGE LEAVES</text>
+
+        <g filter="url(#c6aSk)" fill="none" stroke="#10232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="56" width="120" height="104" rx="10" transform="rotate(-0.8 90 108)" fill="url(#c6aHc)"/>
+          <rect x="170" y="56" width="120" height="104" rx="10" transform="rotate(0.6 230 108)" fill="#FFFFFF"/>
+          <rect x="310" y="56" width="120" height="104" rx="10" transform="rotate(-0.5 370 108)" fill="#FFFFFF"/>
+          <rect x="450" y="56" width="120" height="104" rx="10" transform="rotate(0.7 510 108)" fill="#E6F3F6"/>
+          <rect x="590" y="56" width="120" height="104" rx="10" transform="rotate(-0.6 650 108)" fill="#E6F3F6"/>
+          <rect x="730" y="56" width="120" height="104" rx="10" transform="rotate(0.5 790 108)" fill="#FFFFFF"/>
+          <path d="M152 108 L166 108" marker-end="url(#c6aAr)"/>
+          <path d="M292 108 L306 108" marker-end="url(#c6aAr)"/>
+          <path d="M432 108 L446 108" marker-end="url(#c6aAr)"/>
+          <path d="M572 108 L586 108" marker-end="url(#c6aAr)"/>
+          <path d="M712 108 L726 108" marker-end="url(#c6aAr)"/>
+          <path d="M790 164 L790 186" marker-end="url(#c6aAr)"/>
+          <rect x="300" y="194" width="550" height="56" rx="10" transform="rotate(-0.3 575 222)" fill="#E2F7E9" stroke="#3DDB7C"/>
+        </g>
+
+        <rect x="42" y="72" width="96" height="62" rx="6" fill="#FFFFFF"/>
+        <text class="c6aM" x="90" y="88" text-anchor="middle">orders.csv</text>
+        <text class="c6aV" x="90" y="112" text-anchor="middle">1,566</text>
+        <text class="c6aS" x="90" y="128" text-anchor="middle">rows + header</text>
+        <text class="c6aM" x="230" y="80" text-anchor="middle">tail -n +2</text>
+        <text class="c6aV" x="230" y="112" text-anchor="middle">1,565</text>
+        <text class="c6aS" x="230" y="134" text-anchor="middle">header gone</text>
+        <text class="c6aM" x="370" y="80" text-anchor="middle">cut | tr | awk</text>
+        <text class="c6aV" x="370" y="112" text-anchor="middle">1,565</text>
+        <text class="c6aS" x="370" y="134" text-anchor="middle">key cleaned</text>
+        <text class="c6aM" x="510" y="80" text-anchor="middle">sort -u</text>
+        <text class="c6aV" x="510" y="112" text-anchor="middle">1,508</text>
+        <text class="c6aS" x="510" y="134" text-anchor="middle">one per order</text>
+        <text class="c6aM" x="650" y="80" text-anchor="middle">sort|uniq -c</text>
+        <text class="c6aV" x="650" y="112" text-anchor="middle">1,370</text>
+        <text class="c6aS" x="650" y="134" text-anchor="middle">one per customer</text>
+        <text class="c6aM" x="790" y="80" text-anchor="middle">sort -rn|head</text>
+        <text class="c6aV" x="790" y="112" text-anchor="middle">5</text>
+        <text class="c6aS" x="790" y="134" text-anchor="middle">the top five</text>
+        <text class="c6aK" x="318" y="220">10 8683 · 4 7876 · 4 7762 · 4 1706 · 3 9805</text>
+        <text class="c6aB" x="318" y="240">matches the audited answer: 8683 with 10 orders</text>
+        <text class="c6aS" x="40" y="206">predict each count</text>
+        <text class="c6aS" x="40" y="222">before you run it</text>
+
+        <text class="c6aN" x="30" y="284">Counts printed by the bench on Ferncastle's derived Olist rows (CC BY-NC-SA 4.0). Ties print in reverse byte order.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - every stage has a number you can predict: 1,508 is the order count and 1,370 the customer count, so a pipeline that skips either drop is counting something else</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Why each stage earns its place<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>tail -n +2</code> starts printing at line 2, which the GNU manual gives as the way to skip the first line: the header goes. <code>cut -d, -f1,2</code> keeps order_id and customer_id. <code>tr -d ' '</code> deletes the trailing spaces some IDs carry. <code>awk -F, '{print $1","$2+0}'</code> adds zero to the ID, which turns <code>03082</code> into <code>3082</code>. <code>sort -u</code> keeps one line per distinct order and customer pair, so an order paid in two parts counts once: 1,565 lines become 1,508.</p>
+        <p>Then the counting move from session 2: <code>cut</code> back to the customer, <code>sort</code> so that equal keys sit next to each other, and <code>uniq -c</code> to count each run. POSIX is plain about why the sort is there: <code>uniq</code> compares adjacent lines, and repeated lines that are not adjacent are not detected. <code>sort -rn | head -5</code> ranks by the count.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Where the bench is a simulator, and where it is not<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Simulated:</strong> the shell itself. It knows the commands taught here and a little more (pwd, ls, cd, cat, head, tail, wc -l, cut, grep -i -v -c, sort -n -r -t -k -u, uniq -c, tr, a small awk, join, echo, rm, cp, mv, mkdir), pipes, <code>;</code> and <code>&amp;&amp;</code>, redirection, variables and globs. Its <code>sort</code> compares bytes, as <code>LC_ALL=C</code> does, whatever your locale. Its <code>uniq -c</code> pads counts to 7 columns as GNU does; macOS pads to 4.</p>
+        <p><strong>Not simulated:</strong> the rows and the counts. Every number is computed in your browser from the real derived rows, and a separate Python program that never touches a shell computes the same answers from the same files; the two agree on every value. The same pipelines were also run in a real terminal on a scratch copy of the files and printed the same counts.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>"The pipeline ran without errors, so the numbers are right."</strong> A familiar trap in every data team: a shell one-liner gets pasted into a report because it finished cleanly. Pipes almost never fail loudly. A header counted as a customer, payments counted as orders, and one ID stored as two different strings all produce clean output with a believable top five. The audit is the only error message you get.</p>
+    </div>
+  </section>
+
+  <section class="section" id="bench">
+    <div class="section-kicker">
+      <span class="klabel">Build-along · the bench</span>
+      <h2>1,565 real rows, five rungs, and two buttons that make it worse</h2>
+      <span class="tag demo">★ 26 min · the main event</span>
+    </div>
+    <p class="lede">The bench opens on rung 5, where Maren ends. Press rung 1 and climb. At each rung, read the command, predict the output, then read the output, the verdict line and the tiles. Type your own commands in the box at any time: each runs in a fresh copy of the folder. Finish with the two red buttons.</p>
+
+    <div id="cln-bench" data-rung="r5"></div>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Rung 1 and 2: one customer, two ways.</strong> <code>grep 8683</code> finds every line that mentions the digits anywhere; <code>cut</code> plus an anchored pattern looks only at the customer column and only at a whole match. Customer 8683 gets 10 and then 9.</p>
+        <div class="prompt-box good"><span class="label">★ Rungs 1 and 2</span>$ cat data/orders.csv | grep 8683 | wc -l
+10
+$ cut -d, -f2 data/orders.csv | grep -c '^8683$'
+9</div>
+      </div>
+      <div class="step">
+        <p><strong>Rung 3 and 4: every customer at once.</strong> The count-per-key pipeline. Notice 8163 in second place with 7, and the header counted as a customer in rung 3 (1,566 lines counted). Rung 4 drops the header (1,565) and the top five do not move.</p>
+        <div class="prompt-box good"><span class="label">★ Rung 4</span>$ tail -n +2 data/orders.csv | cut -d, -f2 | sort | uniq -c | sort -rn | head -5
+      9 8683
+      7 8163
+      6 4382
+      5 1706
+      4 7876</div>
+      </div>
+      <div class="step">
+        <p><strong>Rung 5: the cleaned answer.</strong> One line per order, the key trimmed and read as a number. 8163 leaves the top five: its 7 lines were payments, not orders. The bench says the answer matches the audit.</p>
+        <div class="prompt-box good"><span class="label">★ Rung 5</span>$ tail -n +2 data/orders.csv | cut -d, -f1,2 | tr -d ' ' | awk -F, '{print $1","$2+0}' | sort -u | cut -d, -f2 | sort | uniq -c | sort -rn | head -5
+     10 8683
+      4 7876
+      4 7762
+      4 1706
+      3 9805</div>
+      </div>
+      <div class="step">
+        <p><strong>The anti-lever: a cleanup habit, on a copy.</strong> Press "rm -rf as a cleanup habit". The line meant to empty the scratch folder. Read the tiles: how many files it was meant to remove, and how many it removed.</p>
+        <div class="prompt-box bad"><span class="label">Sandbox only · never on real paths</span>$ cd $SCRATCH &amp;&amp; rm -rf *
+(SCRATCH was never set: 8 files removed on the copy, 2 intended)</div>
+      </div>
+      <div class="step">
+        <p><strong>The break button: the lazy pipeline.</strong> Press it and read the false top line, then the two tiles that split the blame between the missing sort and the missing clean.</p>
+        <div class="prompt-box bad"><span class="label">The break · counts split silently</span>$ tail -n +2 data/orders.csv | cut -d, -f1,2 | sort -u | cut -d, -f2 | uniq -c | sort -rn | head -5
+      2 9805
+      2 9205
+      2 8102
+      2 7762
+      2 7438</div>
+      </div>
+      <div class="step">
+        <p><strong>The same questions in a spreadsheet.</strong> Below the bench, the pipe answers sit beside the Excel course's audited answers. Orders, customers and late orders agree to the row. The <a href="https://phoebefu6.github.io/learn-excel-sheets-with-phoebe/">Excel and Sheets course</a> reaches them with lookups and a pivot table; the trap it meets in place of the unsorted join is the approximate-match lookup.</p>
+        <div class="prompt-box good"><span class="label">★ Late orders, as a pipeline</span>$ tail -n +2 data/orders.csv | cut -d, -f1,4,5 | sort -u | tr '/' ',' | awk -F, '{print ($5"-"$4"-"$3 &gt; $2)}' | sort | uniq -c
+   1399 0
+    109 1</div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <p><strong>Read the bench in this order.</strong> The verdict line first, because it compares with the audit. The counted-lines tile second: 1,566, 1,565 and 1,508 tell you whether the header and the payment rows were counted. The top line last. A believable top line is the least informative number on the screen.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers the ladder, rung by rung</span>
+      <h2>What each rung gets right, and what it still counts by mistake</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The ladder is not a ladder of better numbers. Rung 1 prints the audited 10 and is the weakest pipeline on it. Rungs 3 and 4 print a complete, ordered, believable table that is wrong in second place. Only rung 5 states every assumption the audit makes: no header, one line per order, one spelling per customer.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A hand-drawn ladder on the left with five rungs, bottom to top rung 1 to rung 5, each rung joined to a row. Columns: what the pipeline adds, what customer 8683 gets, lines counted, and what it still gets wrong. Rung 1, cat and grep: 10, a substring match that happens to be right. Rung 2, plus cut: 9, misses the row with a trailing space. Rung 3, plus sort and uniq -c: 9, 1,566 lines, header counted, 8163 ranked second from payment rows. Rung 4, plus tail -n +2: 9, 1,565 lines, payments still counted. Rung 5, cleaned: 10, 1,508 lines, matches the audit, highlighted in green.">
+        <defs>
+          <filter id="c6bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="67" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .c6bH { font: 800 12px Inter, sans-serif; fill: #10232A; }
+          .c6bL { font: 600 12px Inter, sans-serif; fill: #10232A; }
+          .c6bS { font: 400 11px Inter, sans-serif; fill: #4B5F66; }
+          .c6bB { font: 800 11px Inter, sans-serif; fill: #0B4D2C; }
+          .c6bA { font: 700 11px Inter, sans-serif; fill: #00647D; }
+          .c6bV { font: 800 16px Inter, sans-serif; fill: #003E4E; }
+          .c6bN { font: 400 12px Inter, sans-serif; fill: #4B5F66; }
+        </style>
+
+        <text class="c6bH" x="30" y="26">FIVE RUNGS: WHAT CUSTOMER 8683 GETS, AND WHAT EACH STILL COUNTS BY MISTAKE</text>
+
+        <text class="c6bA" x="130" y="54">RUNG, WHAT IT ADDS</text>
+        <text class="c6bA" x="360" y="54">8683 GETS</text>
+        <text class="c6bA" x="460" y="54">LINES</text>
+        <text class="c6bA" x="560" y="54">WHAT IT STILL GETS WRONG</text>
+
+        <g filter="url(#c6bSk)" fill="none" stroke="#10232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M44 66 L40 300 M96 66 L100 300"/>
+          <path d="M42 86 L98 86 M42 136 L98 136 M42 186 L98 186 M42 236 L98 236 M41 286 L99 286" stroke-width="2.4"/>
+          <rect x="116" y="66" width="734" height="40" rx="8" transform="rotate(0.2 483 86)" fill="#E2F7E9" stroke="#3DDB7C"/>
+          <path d="M116 161 L850 161 M116 211 L850 211 M116 261 L850 261 M116 116 L850 116" stroke="#DFE8EA" stroke-width="1.2"/>
+        </g>
+
+        <text class="c6bL" x="130" y="91">5 · cleaned: one per order</text>
+        <text class="c6bV" x="360" y="92">10</text>
+        <text class="c6bL" x="460" y="91">1,508</text>
+        <text class="c6bB" x="560" y="91">nothing: matches the audit</text>
+        <text class="c6bL" x="130" y="141">4 · + tail -n +2</text>
+        <text class="c6bV" x="360" y="142">9</text>
+        <text class="c6bL" x="460" y="141">1,565</text>
+        <text class="c6bS" x="560" y="141">payment rows counted as orders</text>
+        <text class="c6bL" x="130" y="191">3 · + sort | uniq -c</text>
+        <text class="c6bV" x="360" y="192">9</text>
+        <text class="c6bL" x="460" y="191">1,566</text>
+        <text class="c6bS" x="560" y="191">header counted; 8163 second on payments</text>
+        <text class="c6bL" x="130" y="241">2 · + cut, whole match</text>
+        <text class="c6bV" x="360" y="242">9</text>
+        <text class="c6bS" x="460" y="241">one ID</text>
+        <text class="c6bS" x="560" y="241">misses the row stored as "8683 "</text>
+        <text class="c6bL" x="130" y="291">1 · cat | grep</text>
+        <text class="c6bV" x="360" y="292">10</text>
+        <text class="c6bS" x="460" y="291">one ID</text>
+        <text class="c6bS" x="560" y="291">right by luck: a substring match</text>
+
+        <text class="c6bN" x="30" y="322">Counts printed by the bench. The audited answer is 8683 with 10 orders out of 1,508.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - rung 1 and rung 5 print the same 10; only the column on the right tells you which one you can put in a report</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Rung 1 is right, and it is the worst pipeline here<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Customer 8683 paid each of its 10 orders in one payment, one of its rows stores the ID as <code>8683 </code> with a trailing space, and no other field in the file contains the digits 8683. So <code>grep 8683</code>, which matches substrings anywhere on the line, happens to find exactly its 10 rows. Change the customer and the luck runs out: an ID of 868 would also match 8683's rows, and a price that contains the digits would match too.</p>
+        <p>Rung 2 asks the right column for a whole match and drops to 9, because <code>^8683$</code> does not match <code>8683 </code>. It is a better pipeline with a worse number. That is the lesson of the first two rungs: judge the pipeline by what it assumes, and the number by the audit.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why ties print 7876, 7762, 1706<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Three customers have 4 orders. <code>sort -rn</code> compares the leading number, finds a tie, and falls back to comparing the whole line, and the GNU manual's <code>-r</code> reverses that comparison too. So equal counts come out in reverse byte order of the ID. Nothing about the tie is meaningful; if a report needs a stable tie order, say which (for example <code>sort -k1,1nr -k2,2n</code>) and write it down.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The top-ten list that included the header.</strong> A familiar slip in quick shell analysis: a count-per-value pipeline on a CSV prints "1 customer_id" somewhere in its output, nobody looks below the top ten, and the total quoted in the report is one too high. It sounds trivial until the same pipeline feeds a percentage. <code>tail -n +2</code> costs eleven characters.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers the anti-lever and the break button</span>
+      <h2>Two ways to make it worse, without a single error</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Both red buttons finish with exit status 0. The cleanup habit deletes the whole Ferncastle folder on the copy because an unset variable vanished from a <code>cd</code> line. The lazy pipeline prints a confident top five in which the real top customer appears as ten separate lines of 1. In both cases the fix is a few characters, and in both cases nothing on the screen tells you that you needed it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two hand-drawn panels. Left, in red, the habit: cd $SCRATCH and rm -rf star. Step one, SCRATCH is empty, so the shell drops the word. Step two, cd with no argument goes to HOME. Step three, the star matches ferncastle. Result: 8 files and 7,139 lines removed on the copy, 2 intended. Right, in teal, the safe form: cd quote dollar brace SCRATCH colon question brace quote and rm -rf dot slash star. The shell stops with SCRATCH: parameter null or not set, the double ampersand skips the rm, and 0 files are removed.">
+        <defs>
+          <filter id="c6cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="71" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .c6cH { font: 800 12px Inter, sans-serif; fill: #10232A; }
+          .c6cR { font: 800 12px Inter, sans-serif; fill: #991B1B; }
+          .c6cG { font: 800 12px Inter, sans-serif; fill: #003E4E; }
+          .c6cS { font: 400 11px Inter, sans-serif; fill: #4B5F66; }
+          .c6cM { font: 600 11.5px "SF Mono", ui-monospace, Menlo, monospace; fill: #10232A; }
+          .c6cV { font: 800 18px Inter, sans-serif; fill: #991B1B; }
+          .c6cW { font: 800 18px Inter, sans-serif; fill: #003E4E; }
+          .c6cN { font: 400 12px Inter, sans-serif; fill: #4B5F66; }
+        </style>
+
+        <text class="c6cH" x="30" y="26">SAME INTENT, ONE MISSING VARIABLE: WHAT EACH LINE DOES WHEN SCRATCH WAS NEVER SET</text>
+
+        <g filter="url(#c6cSk)" fill="none" stroke="#10232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="46" width="390" height="214" rx="12" transform="rotate(-0.4 235 153)" fill="#FEF2F2" stroke="#FCA5A5"/>
+          <rect x="450" y="46" width="390" height="214" rx="12" transform="rotate(0.4 645 153)" fill="#E6F3F6" stroke="#00647D"/>
+        </g>
+
+        <text class="c6cR" x="58" y="72">THE HABIT</text>
+        <text class="c6cM" x="58" y="96">cd $SCRATCH &amp;&amp; rm -rf *</text>
+        <text class="c6cS" x="58" y="124">1 · SCRATCH is empty, so the word vanishes</text>
+        <text class="c6cS" x="58" y="144">2 · cd with no argument goes to $HOME</text>
+        <text class="c6cS" x="58" y="164">3 · there, * matches the ferncastle folder</text>
+        <text class="c6cV" x="58" y="204">8 files, 7,139 lines</text>
+        <text class="c6cS" x="58" y="226">removed on the copy; 2 were intended</text>
+        <text class="c6cS" x="58" y="244">exit status 0, no warning</text>
+
+        <text class="c6cG" x="468" y="72">THE SAFE FORM</text>
+        <text class="c6cM" x="468" y="96">cd "${SCRATCH:?}" &amp;&amp; rm -rf ./*</text>
+        <text class="c6cS" x="468" y="124">1 · ${SCRATCH:?} refuses an empty value</text>
+        <text class="c6cS" x="468" y="144">2 · SCRATCH: parameter null or not set</text>
+        <text class="c6cS" x="468" y="164">3 · cd fails, so &amp;&amp; never runs the rm</text>
+        <text class="c6cW" x="468" y="204">0 files</text>
+        <text class="c6cS" x="468" y="226">removed; the error names the variable</text>
+        <text class="c6cS" x="468" y="244">exit status 1, which you can see</text>
+
+        <text class="c6cN" x="30" y="284">Run in the sandbox on a copy of the constructed tree. Never run either line on real paths to see what happens.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the habit fails because an empty variable disappears silently; the safe form fails loudly, which is the point of it</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The cleanup habit, step by step<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Maren's line is reasonable on the day she writes it: go to the scratch folder and empty it. Three facts from the bash manual make it dangerous in a new terminal where <code>SCRATCH</code> was never set. An unquoted expansion that comes out empty produces no word at all. <code>cd</code> with no argument goes to <code>HOME</code>. And <code>&amp;&amp;</code> only checks that <code>cd</code> succeeded, which it did. So <code>rm -rf *</code> runs in the home folder, and on the bench's copy it removes 8 files and 7,139 lines of data where 2 files were meant.</p>
+        <p>The safe form changes three things. <code>${SCRATCH:?}</code> makes the shell write an error and refuse to run the command when the variable is null or unset, exactly as the manual describes. The double quotes keep a value with a space in it as one word. And <code>./*</code> keeps the pattern relative to the folder you just checked. On the bench it stops with exit status 1 and removes 0 files.</p>
+      </div>
+    </details>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left, a hand-drawn strip of real lines from the sorted order stream: 10042,4166 then 10043,8683 then 10044,1525, a gap, 10121,8976 then 10122,8683 then 10123,8066, a gap, 10249,9376 then 10250,8683 with a trailing space then 10251,131. Each 8683 line is a run of one, so uniq -c prints 1 8683 again and again, and 1 8683-space as a different key. Right, after a clean and a sort on the customer, the ten 8683 lines sit together and uniq -c prints 10 8683.">
+        <defs>
+          <filter id="c6dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="73" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="c6dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#10232A" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .c6dH { font: 800 12px Inter, sans-serif; fill: #10232A; }
+          .c6dS { font: 400 11px Inter, sans-serif; fill: #4B5F66; }
+          .c6dB { font: 800 11px Inter, sans-serif; fill: #0B4D2C; }
+          .c6dR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .c6dA { font: 700 11px Inter, sans-serif; fill: #00647D; }
+          .c6dM { font: 600 11.5px "SF Mono", ui-monospace, Menlo, monospace; fill: #10232A; }
+          .c6dK { font: 800 11.5px "SF Mono", ui-monospace, Menlo, monospace; fill: #003E4E; }
+          .c6dN { font: 400 12px Inter, sans-serif; fill: #4B5F66; }
+        </style>
+
+        <text class="c6dH" x="30" y="26">UNIQ SEES ONLY ITS NEIGHBOURS: REAL LINES SORTED BY ORDER, THEN GATHERED BY CUSTOMER</text>
+
+        <g filter="url(#c6dSk)" fill="none" stroke="#10232A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="44" width="300" height="206" rx="10" transform="rotate(-0.4 190 147)" fill="#FFFFFF"/>
+          <rect x="52" y="70" width="140" height="20" rx="4" fill="#FEF2F2" stroke="#FCA5A5"/>
+          <rect x="52" y="140" width="140" height="20" rx="4" fill="#FEF2F2" stroke="#FCA5A5"/>
+          <rect x="52" y="210" width="140" height="20" rx="4" fill="#FEF2F2" stroke="#FCA5A5"/>
+          <path d="M346 146 L396 146" marker-end="url(#c6dAr)"/>
+          <rect x="410" y="60" width="180" height="170" rx="10" transform="rotate(0.5 500 145)" fill="#FEF2F2" stroke="#FCA5A5"/>
+          <path d="M596 146 L626 146" marker-end="url(#c6dAr)"/>
+          <rect x="640" y="90" width="210" height="110" rx="10" transform="rotate(-0.5 745 145)" fill="#E2F7E9" stroke="#3DDB7C"/>
+        </g>
+
+        <text class="c6dS" x="58" y="64">10042,4166</text>
+        <text class="c6dM" x="58" y="84">10043,8683</text>
+        <text class="c6dS" x="58" y="104">10044,1525</text>
+        <text class="c6dS" x="58" y="134">10121,8976</text>
+        <text class="c6dM" x="58" y="154">10122,8683</text>
+        <text class="c6dS" x="58" y="174">10123,8066</text>
+        <text class="c6dS" x="58" y="204">10249,9376</text>
+        <text class="c6dM" x="58" y="224">10250,8683_</text>
+        <text class="c6dS" x="58" y="244">10251,131</text>
+        <text class="c6dS" x="210" y="118">... 7 more 8683</text>
+        <text class="c6dS" x="210" y="134">lines, each with</text>
+        <text class="c6dS" x="210" y="150">other customers</text>
+        <text class="c6dS" x="210" y="166">on both sides</text>
+
+        <text class="c6dR" x="424" y="80">uniq -c, NO SORT</text>
+        <text class="c6dM" x="424" y="106">1 8683</text>
+        <text class="c6dM" x="424" y="126">1 8683</text>
+        <text class="c6dM" x="424" y="146">1 8683_</text>
+        <text class="c6dS" x="424" y="170">ten lines of 1,</text>
+        <text class="c6dS" x="424" y="186">two spellings</text>
+        <text class="c6dR" x="424" y="214">top line: 2 9805</text>
+
+        <text class="c6dB" x="656" y="114">CLEAN, SORT, THEN uniq -c</text>
+        <text class="c6dK" x="656" y="146">10 8683</text>
+        <text class="c6dS" x="656" y="172">one key, ten adjacent lines</text>
+        <text class="c6dS" x="656" y="188">matches the audit</text>
+
+        <text class="c6dN" x="30" y="276">Lines from Ferncastle's derived Olist rows; _ marks the trailing space. Counts printed by the bench.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - uniq never looks further than the line before; sort is what brings a customer's lines next to each other, and the clean is what makes them the same line</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The break, and the two fixes it needs<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The lazy pipeline sorts once, on the order and customer pair, and then hands the customer column straight to <code>uniq -c</code>. Those lines are in order-number sequence, so a customer's orders are scattered among everyone else's and each arrives as a run of one. The top line becomes <code>2 9805</code>, a customer with three orders, two of them consecutive, and 8683 shows as 10 separate lines of 1. The bench splits the blame: without only the sort, 10 lines of 1; without only the clean, 2 lines with the largest 9, because <code>8683</code> and <code>8683 </code> are different bytes.</p>
+        <p>Both GNU and POSIX say it in one sentence: repeated lines are detected only if they are adjacent. So sort immediately before <code>uniq</code>, on the key you are counting; clean the key first so that one customer is one string; and set <code>LC_ALL=C</code> when the order must be the same on every machine, which the GNU sort manual recommends when a locale gives an order you did not expect.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The unsorted join, a third silent failure<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The bench's last table row joins the orders to customers.csv to count orders per state. Sorted on the key first, the join puts SP on top with 645 orders. Skip the sort on customers.csv, which is not sorted by ID, and the join matches 7 of 1,508 orders. GNU's manual says join needs both inputs sorted on the join field and that not checking the order is the default, so do not count on a warning. It also recommends the C locale for both commands: <code>LC_ALL=C sort</code> and <code>LC_ALL=C join</code>.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The cleanup line in a shared script.</strong> A familiar story on data teams: a script that "tidies the temp folder" works for months, then runs on a new machine or from a scheduler where the folder variable is not set, and empties somewhere else. The line was never wrong when its author ran it. It was wrong for every environment its author did not check, which is why the guard belongs in the line and not in anyone's memory.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>After the bench</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Audit one of your own one-liners.</strong> Take a count-per-key pipeline you have used, and write down for each stage how many lines it should leave. Run it with <code>| wc -l</code> after each stage and compare.</li>
+      <li><strong>Count something else on the bench.</strong> Payments per payment type, with and without the header, in the free command box. Say which number goes in a report and why.</li>
+      <li><strong>Guard one real cleanup line.</strong> Find any <code>rm</code> in a script you own that uses a variable, and add <code>"${VAR:?}"</code>. Do not test it by running the old version.</li>
+      <li><strong>Answer one question twice.</strong> Pick a question from the spreadsheet course and answer it with a pipeline, or the other way round, and note where the two disagreed before they agreed.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 6 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Rung 1 prints 10 orders for customer 8683, the same as the audit. Why is it still the weakest pipeline on the ladder?</p>
+      <button class="qopt" type="button">A · It is not; matching the audit is all that matters</button>
+      <button class="qopt" type="button">B · cat is slower than cut, so the number is less reliable</button>
+      <button class="qopt" type="button">C · grep matches the digits anywhere on the line, so it is right only because no other field happens to contain 8683; another customer or another file would break it silently</button>
+      <button class="qopt" type="button">D · wc -l always counts one line too many</button>
+      <p class="qwhy">The number is right, the reasoning is not. A substring match on the whole line also catches other IDs and prices containing the same digits. Rung 2 asks the right column for a whole match: a better pipeline that happens to print a worse number.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · <code>cd $SCRATCH &amp;&amp; rm -rf *</code> removed 8 files on the copy instead of 2. What made it happen?</p>
+      <button class="qopt" type="button">A · SCRATCH was unset, so the unquoted word vanished, cd with no argument went to HOME, it succeeded, and the * matched everything there</button>
+      <button class="qopt" type="button">B · The &amp;&amp; is a typo for ;</button>
+      <button class="qopt" type="button">C · rm -rf ignores the folder you are in</button>
+      <button class="qopt" type="button">D · The sandbox deletes extra files to make the point</button>
+      <p class="qwhy">An empty unquoted expansion produces no word, cd alone goes home, and &amp;&amp; only checks that cd succeeded. "${SCRATCH:?}" makes the shell stop with an error instead, and the rm never runs.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">3 · A pipeline's top line reads <code>2 9805</code>, and customer 8683 appears ten times with a count of 1. What is the fix?</p>
+      <button class="qopt" type="button">A · Use uniq -c twice</button>
+      <button class="qopt" type="button">B · Clean the key, then sort on it immediately before uniq -c, because uniq only merges identical lines that are adjacent</button>
+      <button class="qopt" type="button">C · Add head -10 so more customers show</button>
+      <button class="qopt" type="button">D · Switch to a different terminal application</button>
+      <p class="qwhy">uniq compares each line only with the one before it. A customer's lines must be identical bytes and next to each other, so trim and normalise the key, sort on it, then count.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">GNU Coreutils manual 9.12: tail, cut, tr, sort, uniq, join (General options, Pre-sorting)</span><span class="note">tail -n +2 skips the first line; uniq detects repeats only when adjacent; sort -r and the last-resort comparison; the LC_ALL=C advice; join needs sorted input and does not check order by default; read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The Open Group Base Specifications Issue 8 (IEEE Std 1003.1-2024): uniq, sort, join</span><span class="note">Repeated lines are not detected if they are not adjacent; join inputs ordered in the collating sequence on the join fields; read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">GNU Bash Reference Manual: Shell Parameter Expansion, Word Splitting, Bourne Shell Variables</span><span class="note">${parameter:?word}, empty unquoted expansions, HOME as the default for cd; read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Olist, Brazilian E-Commerce Public Dataset (Kaggle, olistbr/brazilian-ecommerce), CC BY-NC-SA 4.0</span><span class="note">Derived, masked rows only; licence as recorded with the shared files</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The shell simulator, the ladder, the anti-lever and the break button</span><span class="note">Built for teaching; the commands are simulated, the counts are computed on the real rows and reproduced by an independent Python program</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Ferncastle, Maren and the folder tree</span><span class="note">Constructed</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 6 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Count per key</b><span>tail -n +2 | cut | clean | sort -u | cut | sort | uniq -c | sort -rn | head.</span></div>
+      <div class="cheat-item"><b>Predict the stages</b><span>Header gone, one per order, one per customer. Check each with | wc -l.</span></div>
+      <div class="cheat-item"><b>Audit, not plausibility</b><span>A believable top five is not evidence. Compare with an answer computed another way.</span></div>
+      <div class="cheat-item"><b>uniq's one rule</b><span>Identical and adjacent. Clean the key, sort right before uniq, LC_ALL=C for a stable order.</span></div>
+      <div class="cheat-item"><b>Guard the variable</b><span>cd "${DIR:?}" &amp;&amp; rm -rf ./*. Never let an empty variable reach cd before rm.</span></div>
+      <div class="cheat-item"><b>Join needs sorting</b><span>Sort both inputs on the join field, same locale; join may not warn you.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next</span>
+    <p>That is the last session. Maren can now read Joss's README, answer her own questions from the export and check the answer against an audit. The next steps live next door: querying the same kind of data properly in the <a href="https://phoebefu6.github.io/learn-sql-with-phoebe/">SQL course</a>, scripting it in the <a href="https://phoebefu6.github.io/learn-python-with-phoebe/">Python course</a>, and versioning the scripts in <a href="https://phoebefu6.github.io/learn-github-for-builders-with-phoebe/">GitHub for Builders</a>.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 6 of 6 · learn-command-line-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="05-the-commands-other-courses-assume.html">← Prev: The commands other courses assume</a> &nbsp;·&nbsp; <a href="../index.html">Course home</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/cln-data.js?v=1"></script>
+<script src="../assets/cln-live.js?v=3"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>
