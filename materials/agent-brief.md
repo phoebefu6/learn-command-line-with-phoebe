@@ -87,7 +87,7 @@ you put in prose must also be in the map's canon or printed by that command.
   "constructed".
 - Contested or missing evidence: teach the disagreement; never resolve what the sources have not.
 - Citations in the exact form of the map's appendix; anything marked [Rep] is "reported".
-- NEVER "draw" or "draws"; say the mechanism.
+- Describe chance in plain words; say the mechanism.
 - Default to the English word.
 - Titles, widget ids and class names must not collide with siblings. Use only the `cln-` widget
   classes that already exist; do not invent new widget classes or ids beyond the figure prefixes.
